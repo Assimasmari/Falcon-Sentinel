@@ -1,0 +1,3558 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<title>Sentinel Finance — نظام الإدارة المالية المؤسسي</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   ROOT & THEME
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#0a0e1a;--bg2:#0f1420;--panel:#131a2a;--panel2:#182238;--panelHover:#1d2842;
+  --line:#1f2a44;--line2:#2b3855;--line3:#3d4d70;
+  --ink:#e8eefc;--ink2:#a4b3d0;--ink3:#6b7a99;
+  --amber:#f5a524;--amber2:#d98a10;--amberSoft:rgba(245,165,36,.12);
+  --cyan:#38bdf8;--cyanSoft:rgba(56,189,248,.12);
+  --grn:#34d399;--grnSoft:rgba(52,211,153,.13);
+  --yel:#facc15;--yelSoft:rgba(250,204,21,.13);
+  --org:#fb923c;--orgSoft:rgba(251,146,60,.13);
+  --red:#f87171;--redSoft:rgba(248,113,113,.13);
+  --pur:#a78bfa;--purSoft:rgba(167,139,250,.13);
+  --pink:#f472b6;
+  --clr-internal:#3a8d4a;
+  --clr-confidential:#2f7fe0;
+  --clr-restricted:#c2790f;
+  --clr-secret:#d6453d;
+  --clr-topsecret:#9d5bf0;
+  --radius:12px;--radius-sm:8px;--radius-lg:16px;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Tahoma",system-ui,Roboto,Arial,sans-serif;
+  --shadow:0 8px 24px -8px rgba(0,0,0,.55);
+  --shadow-lg:0 24px 60px -20px rgba(0,0,0,.7);
+  --sidebar-w:268px;
+  --topbar-h:60px;
+  --modal-overlay:rgba(5,7,12,.72);
+}
+body.light{
+  --bg:#f1f4f9;--bg2:#e8edf5;--panel:#ffffff;--panel2:#f5f8fc;--panelHover:#eef3fa;
+  --line:#d8e0eb;--line2:#c5d0e0;--line3:#a3b1c7;
+  --ink:#0a1425;--ink2:#43556f;--ink3:#7b8aa3;
+  --amberSoft:rgba(217,138,16,.1);
+  --cyanSoft:rgba(56,189,248,.1);
+  --grnSoft:rgba(52,211,153,.14);
+  --yelSoft:rgba(250,204,21,.16);
+  --orgSoft:rgba(251,146,60,.14);
+  --redSoft:rgba(248,113,113,.14);
+  --purSoft:rgba(167,139,250,.14);
+  --shadow:0 8px 24px -8px rgba(15,25,45,.12);
+  --shadow-lg:0 24px 60px -20px rgba(15,25,45,.2);
+  --modal-overlay:rgba(30,40,60,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;transition:background .2s,color .2s;overflow-x:hidden;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit}
+input,select,textarea{font-family:inherit;color:inherit;font-size:14px}
+::selection{background:var(--amber);color:#0a0e1a}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--line3)}
+.hidden{display:none!important}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
+
+/* ═══════════════════════════════════════════════════════════════
+   LOGIN
+   ═══════════════════════════════════════════════════════════════ */
+#login{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(ellipse 900px 600px at 20% 10%,rgba(245,165,36,.1),transparent 60%),
+    radial-gradient(ellipse 900px 700px at 85% 95%,rgba(56,189,248,.09),transparent 60%),
+    radial-gradient(ellipse 800px 500px at 50% 50%,rgba(167,139,250,.06),transparent 60%),
+    var(--bg);
+  z-index:500;padding:24px;overflow-y:auto
+}
+.login-box{
+  width:460px;max-width:100%;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius-lg);padding:38px 34px;box-shadow:var(--shadow-lg);
+  animation:loginIn .5s cubic-bezier(.16,1,.3,1)
+}
+@keyframes loginIn{from{transform:translateY(20px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.login-brand{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.login-logo{
+  width:56px;height:56px;border:1.5px solid var(--amber);border-radius:14px;
+  display:grid;place-items:center;
+  background:linear-gradient(150deg,rgba(245,165,36,.22),rgba(245,165,36,.02));flex-shrink:0
+}
+.login-brand h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.login-brand .sub{font-family:var(--mono);font-size:10.5px;color:var(--ink3);letter-spacing:.14em;text-transform:uppercase;margin-top:3px}
+.login-step-title{font-size:13px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.login-step-sub{font-size:12.5px;color:var(--ink3);margin-bottom:22px;line-height:1.6}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.field select,.field input{
+  width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;
+  padding:12px 14px;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s
+}
+.field select:focus,.field input:focus{border-color:var(--amber);box-shadow:0 0 0 3px var(--amberSoft)}
+.btn-primary{
+  width:100%;background:var(--amber);color:#1a1206;font-weight:800;font-size:14px;
+  padding:14px;border-radius:11px;transition:.15s;margin-top:6px;letter-spacing:.01em
+}
+.btn-primary:hover{background:var(--amber2);transform:translateY(-1px)}
+.btn-primary:active{transform:none}
+.login-hint{
+  margin-top:18px;font-size:11.5px;color:var(--ink3);line-height:1.7;padding:12px 14px;
+  background:var(--bg2);border-radius:10px;border:1px dashed var(--line2)
+}
+.login-divider{
+  text-align:center;font-size:10.5px;color:var(--ink3);text-transform:uppercase;
+  letter-spacing:.14em;margin:20px 0;display:flex;align-items:center;gap:12px
+}
+.login-divider::before,.login-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.role-preview{
+  display:flex;align-items:center;gap:11px;background:var(--bg2);
+  border:1px solid var(--line2);border-radius:11px;padding:11px 13px;margin-top:6px
+}
+.role-preview .av{
+  width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  font-weight:800;font-size:13px;color:#0a0e1a;flex-shrink:0
+}
+.role-preview .nm{font-size:13px;font-weight:700}
+.role-preview .rl{font-size:11px;color:var(--ink3)}
+.clr-chip{
+  display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);
+  font-size:10px;font-weight:700;letter-spacing:.06em;padding:4px 9px;
+  border-radius:6px;text-transform:uppercase;width:fit-content
+}
+.clr-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* ═══════════════════════════════════════════════════════════════
+   SHELL
+   ═══════════════════════════════════════════════════════════════ */
+#app{display:none}
+#app.show{display:block}
+#shell{display:flex;min-height:100vh}
+
+#side{
+  width:var(--sidebar-w);flex-shrink:0;background:var(--bg2);
+  border-inline-end:1px solid var(--line);
+  display:flex;flex-direction:column;position:fixed;top:0;bottom:0;inset-inline-start:0;z-index:80;
+  transition:transform .3s cubic-bezier(.16,1,.3,1)
+}
+.brand{
+  padding:18px 18px 16px;border-bottom:1px solid var(--line);display:flex;
+  align-items:center;gap:12px;cursor:pointer
+}
+.brand .logo{
+  width:40px;height:40px;flex-shrink:0;border:1.5px solid var(--amber);border-radius:11px;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(245,165,36,.18),rgba(245,165,36,.02))
+}
+.brand h1{font-size:15px;font-weight:800;line-height:1.15}
+.brand .tag{font-family:var(--mono);font-size:9px;color:var(--ink3);letter-spacing:.12em;margin-top:3px;text-transform:uppercase}
+.idcard{
+  margin:14px 14px 6px;padding:13px;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);cursor:pointer;transition:.15s
+}
+.idcard:hover{border-color:var(--line2);background:var(--panel2)}
+.idcard .who{display:flex;align-items:center;gap:11px}
+.avatar{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;
+  font-weight:800;font-size:13px;color:#0a0e1a
+}
+.idcard .nm{font-size:12.5px;font-weight:700;line-height:1.25}
+.idcard .rl{font-size:10.5px;color:var(--ink2);margin-top:1px}
+.idcard .clr-chip{margin-top:11px}
+
+nav#navList{flex:1;overflow-y:auto;padding:8px 10px 12px;-webkit-overflow-scrolling:touch}
+.nav-sec{
+  font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--ink3);
+  text-transform:uppercase;padding:14px 11px 6px;font-weight:700
+}
+.nav-item{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:start;padding:9px 11px;
+  border-radius:9px;color:var(--ink2);font-size:13px;font-weight:500;transition:.12s;
+  position:relative;margin-bottom:2px;border:1px solid transparent
+}
+.nav-item:hover{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.nav-item.on{background:var(--panel2);color:var(--ink);font-weight:700;border-color:var(--line2)}
+.nav-item.on::before{
+  content:"";position:absolute;inset-inline-start:-11px;top:8px;bottom:8px;width:3px;
+  background:var(--amber);border-radius:0 3px 3px 0
+}
+html[dir="rtl"] .nav-item.on::before{border-radius:3px 0 0 3px}
+.nav-item .ic{width:18px;text-align:center;flex-shrink:0;font-size:14px;opacity:.9}
+.nav-item .badge{
+  margin-inline-start:auto;font-size:9.5px;font-weight:800;padding:2px 7px;
+  border-radius:12px;background:var(--red);color:#fff
+}
+.nav-foot{
+  padding:12px 16px;border-top:1px solid var(--line);display:flex;
+  align-items:center;justify-content:space-between;gap:8px
+}
+.theme-tog{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink2);cursor:pointer;font-weight:600}
+.tog{
+  width:34px;height:18px;border-radius:10px;background:var(--line2);position:relative;
+  transition:.2s;flex-shrink:0
+}
+.tog::after{
+  content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--amber);
+  top:2px;inset-inline-start:2px;transition:.2s
+}
+body.light .tog::after{inset-inline-start:18px}
+body.light .tog{background:var(--line3)}
+
+#main{margin-inline-start:var(--sidebar-w);flex:1;min-width:0;padding-bottom:40px}
+
+.topbar{
+  position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 90%,transparent);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);padding:12px 26px;
+  display:flex;align-items:center;gap:14px;min-height:var(--topbar-h)
+}
+.crumb{
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ink3);
+  text-transform:uppercase;font-weight:600
+}
+.ttl{font-size:20px;font-weight:800;letter-spacing:-.015em}
+.topbar .spacer{flex:1}
+.search{
+  display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:9px 13px;width:280px;cursor:pointer;transition:.15s
+}
+.search:hover{border-color:var(--line2)}
+.search input{background:none;border:none;outline:none;color:var(--ink);font-size:12.5px;width:100%;cursor:pointer}
+.search .kbd{
+  font-family:var(--mono);font-size:9px;color:var(--ink3);border:1px solid var(--line2);
+  padding:1px 6px;border-radius:4px
+}
+.icobtn{
+  position:relative;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);
+  display:grid;place-items:center;background:var(--panel);font-size:15px;flex-shrink:0;
+  transition:.12s;color:var(--ink2)
+}
+.icobtn:hover{border-color:var(--line2);color:var(--amber);background:var(--panel2)}
+.icobtn .dot{
+  position:absolute;top:6px;inset-inline-end:7px;width:8px;height:8px;border-radius:50%;
+  background:var(--red);border:1.5px solid var(--panel);animation:pulse 2s infinite
+}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.65}}
+.user-chip{
+  display:flex;align-items:center;gap:10px;padding:5px 12px 5px 5px;border-radius:10px;
+  background:var(--panel);border:1px solid var(--line);cursor:pointer;transition:.15s
+}
+.user-chip:hover{border-color:var(--line2)}
+.user-chip .nm{font-size:12px;font-weight:700;line-height:1.2}
+.user-chip .rl{font-size:10px;color:var(--ink3);margin-top:1px}
+.online-pip{
+  width:7px;height:7px;border-radius:50%;background:var(--grn);
+  box-shadow:0 0 0 2px var(--panel);margin-inline-start:3px
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   VIEW
+   ═══════════════════════════════════════════════════════════════ */
+.view{
+  padding:24px 28px;max-width:1500px;margin:0 auto;
+  animation:viewIn .3s cubic-bezier(.16,1,.3,1)
+}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.view-sub{font-size:13px;color:var(--ink3);margin:-10px 0 22px;max-width:920px;line-height:1.7}
+
+.grid{display:grid;gap:16px}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  transition:.15s;overflow:hidden
+}
+.card:hover{border-color:var(--line2)}
+.card.pad{padding:18px 20px}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;padding:15px 20px;
+  border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap
+}
+.card-head h3{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:9px}
+.card-head h3 .hic{
+  width:26px;height:26px;border-radius:7px;display:grid;place-items:center;
+  font-size:13px;background:var(--panel2)
+}
+.card-head .actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+
+/* KPI */
+.kpi{padding:18px 20px;position:relative;overflow:hidden}
+.kpi .lbl{font-size:10.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.kpi .val{
+  font-size:28px;font-weight:800;margin:9px 0 6px;line-height:1;
+  letter-spacing:-.025em;font-family:var(--mono);direction:ltr
+}
+.kpi .val .cur{font-size:14px;color:var(--ink3);margin-inline-end:3px;font-weight:600}
+.kpi .delta{font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:5px}
+.kpi .delta.up{color:var(--red)}
+.kpi .delta.down{color:var(--grn)}
+.kpi .delta.flat{color:var(--ink3)}
+.kpi .kicon{
+  position:absolute;top:16px;inset-inline-end:18px;width:38px;height:38px;
+  border-radius:10px;display:grid;place-items:center;font-size:18px;opacity:.7
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BADGES
+   ═══════════════════════════════════════════════════════════════ */
+.badge-pill{
+  display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;
+  padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em;
+  white-space:nowrap
+}
+.b-low,.b-ok,.b-closed,.b-approved,.b-connected,.b-success,.b-compliant,.b-posted,
+.b-cleared,.b-reconciled,.b-paid,.b-active,.b-pass{background:var(--grnSoft);color:var(--grn)}
+.b-med,.b-pending,.b-review,.b-draft,.b-submitted,.b-softclose,.b-warning,.b-reported{background:var(--yelSoft);color:var(--yel)}
+.b-high,.b-investigating,.b-inprogress,.b-escalated,.b-overdue,.b-processing{background:var(--orgSoft);color:var(--org)}
+.b-crit,.b-denied,.b-disconnected,.b-rejected,.b-cancelled,.b-failed,.b-exception{background:var(--redSoft);color:var(--red)}
+.b-info,.b-sent,.b-open,.b-new{background:var(--cyanSoft);color:var(--cyan)}
+.b-gov,.b-intercompany,.b-config{background:var(--purSoft);color:var(--pur)}
+.b-vat{background:rgba(56,189,248,.15);color:var(--cyan)}
+.b-wht{background:rgba(251,146,60,.15);color:var(--org)}
+.b-zakat{background:rgba(52,211,153,.15);color:var(--grn)}
+.b-live{background:var(--grnSoft);color:var(--grn);display:inline-flex;align-items:center;gap:6px}
+.live-dot{
+  display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--grn);
+  animation:pulse 1.5s infinite
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TABLE
+   ═══════════════════════════════════════════════════════════════ */
+.t-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{
+  text-align:start;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--ink3);font-weight:700;padding:11px 18px;border-bottom:1px solid var(--line);
+  white-space:nowrap;background:var(--bg2)
+}
+td{padding:13px 18px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:.12s;cursor:pointer}
+tbody tr:hover{background:var(--panel2)}
+td.num,th.num{font-family:var(--mono);direction:ltr;text-align:end}
+td.cur{font-family:var(--mono);direction:ltr;text-align:end;font-weight:600}
+
+/* ═══════════════════════════════════════════════════════════════
+   BUTTONS
+   ═══════════════════════════════════════════════════════════════ */
+.btn-sm{
+  font-size:11.5px;font-weight:600;padding:7px 13px;border-radius:8px;
+  background:var(--panel2);border:1px solid var(--line2);transition:.12s;
+  white-space:nowrap;color:var(--ink2);display:inline-flex;align-items:center;gap:6px
+}
+.btn-sm:hover{border-color:var(--amber);color:var(--amber);background:var(--amberSoft)}
+.btn-sm.accent{background:var(--amberSoft);border-color:rgba(245,165,36,.4);color:var(--amber)}
+.btn-sm.accent:hover{background:rgba(245,165,36,.2)}
+.btn-sm.danger:hover{border-color:var(--red);color:var(--red);background:var(--redSoft)}
+.btn-sm.ok:hover{border-color:var(--grn);color:var(--grn);background:var(--grnSoft)}
+.btn-sm.primary{background:var(--amber);border-color:var(--amber);color:#1a1206;font-weight:800}
+.btn-sm.primary:hover{background:var(--amber2);color:#1a1206}
+.btn-sm:disabled{opacity:.4;cursor:not-allowed}
+
+/* ═══════════════════════════════════════════════════════════════
+   NOTICE
+   ═══════════════════════════════════════════════════════════════ */
+.notice{
+  margin-top:14px;padding:13px 16px;border-radius:10px;background:var(--bg2);
+  border:1px solid var(--line2);font-size:12.5px;color:var(--ink2);line-height:1.7
+}
+.notice.warn{background:var(--orgSoft);border-color:rgba(251,146,60,.35);color:var(--org)}
+.notice.ok{background:var(--grnSoft);border-color:rgba(52,211,153,.35);color:var(--grn)}
+.notice.danger{background:var(--redSoft);border-color:rgba(248,113,113,.35);color:var(--red)}
+.notice.info{background:var(--cyanSoft);border-color:rgba(56,189,248,.35);color:var(--cyan)}
+.notice.saudi{
+  background:linear-gradient(135deg,rgba(52,211,153,.08),rgba(56,189,248,.06));
+  border-color:rgba(52,211,153,.3);color:var(--ink2)
+}
+.notice.saudi b{color:var(--grn)}
+
+/* ═══════════════════════════════════════════════════════════════
+   MODALS — FIXED CENTERING FOR RTL
+   ═══════════════════════════════════════════════════════════════ */
+.modal-backdrop{
+  position:fixed;inset:0;background:var(--modal-overlay);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  z-index:400;animation:fadeIn .2s ease-out
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* Modal centered using `left:50%` — works in both LTR and RTL */
+.modal-center{
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:720px;
+  max-width:94vw;
+  max-height:88vh;
+  overflow-y:auto;
+  background:var(--bg2);
+  border:1px solid var(--line2);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-lg),0 0 0 1px rgba(245,165,36,.08);
+  z-index:410;
+  animation:modalIn .24s cubic-bezier(.16,1,.3,1)
+}
+.modal-center.wide{width:1040px}
+@keyframes modalIn{
+  from{transform:translate(-50%,-46%) scale(.96);opacity:0}
+  to{transform:translate(-50%,-50%);opacity:1}
+}
+.mc-head{
+  padding:20px 24px;border-bottom:1px solid var(--line);display:flex;
+  align-items:center;justify-content:space-between;gap:14px;
+  position:sticky;top:0;background:var(--bg2);z-index:5;
+  border-radius:var(--radius-lg) var(--radius-lg) 0 0
+}
+.mc-head h3{font-size:16px;font-weight:800}
+.mc-body{padding:22px 24px 30px}
+
+/* Drawer — side panel (intentionally on side in RTL) */
+.drawer{
+  position:fixed;top:0;inset-inline-end:0;bottom:0;width:680px;max-width:100%;
+  background:var(--bg2);border-inline-start:1px solid var(--line);overflow-y:auto;
+  box-shadow:-20px 0 60px -20px rgba(0,0,0,.6);z-index:410;
+  animation:slideIn .3s cubic-bezier(.16,1,.3,1)
+}
+@keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+html[dir="rtl"] .drawer{animation:slideInRtl .3s cubic-bezier(.16,1,.3,1)}
+@keyframes slideInRtl{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+.drawer-head{
+  position:sticky;top:0;background:var(--bg2);padding:22px 24px 18px;
+  border-bottom:1px solid var(--line);z-index:5
+}
+.drawer-close{
+  position:absolute;top:20px;inset-inline-end:22px;width:34px;height:34px;
+  border-radius:9px;background:var(--panel);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:16px;transition:.12s
+}
+.drawer-close:hover{background:var(--panel2);color:var(--red)}
+.drawer-body{padding:22px 24px 60px}
+
+/* ═══════════════════════════════════════════════════════════════
+   FORMS
+   ═══════════════════════════════════════════════════════════════ */
+.frow{display:grid;gap:14px;margin-bottom:16px}
+.frow.two{grid-template-columns:1fr 1fr}
+.frow.three{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:700px){.frow.two,.frow.three{grid-template-columns:1fr}}
+.flabel{
+  font-size:11.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;
+  letter-spacing:.06em;margin-bottom:7px;display:block
+}
+.flabel .req{color:var(--red);margin-inline-start:3px}
+.finput,.fselect,.ftextarea{
+  width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:9px;
+  padding:11px 13px;font-size:13.5px;color:var(--ink);outline:none;transition:.15s
+}
+.finput:focus,.fselect:focus,.ftextarea:focus{border-color:var(--amber);box-shadow:0 0 0 3px var(--amberSoft)}
+.ftextarea{min-height:90px;resize:vertical;font-family:inherit}
+.fhelp{font-size:11px;color:var(--ink3);margin-top:5px;line-height:1.5}
+
+/* ═══════════════════════════════════════════════════════════════
+   TABS
+   ═══════════════════════════════════════════════════════════════ */
+.dtabs{
+  display:flex;gap:5px;margin-top:18px;flex-wrap:wrap;
+  border-bottom:1px solid var(--line);padding-bottom:0
+}
+.dtab{
+  font-size:12px;font-weight:700;padding:9px 15px;color:var(--ink3);background:none;
+  border-bottom:2px solid transparent;transition:.15s;cursor:pointer
+}
+.dtab:hover{color:var(--ink2)}
+.dtab.on{color:var(--amber);border-bottom-color:var(--amber)}
+.dsec{display:none;padding-top:20px}
+.dsec.on{display:block}
+
+/* ═══════════════════════════════════════════════════════════════
+   LIST & TIMELINE
+   ═══════════════════════════════════════════════════════════════ */
+.dlist{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.dlist .it{
+  display:flex;align-items:flex-start;gap:12px;font-size:13px;padding:12px 14px;
+  background:var(--panel);border-radius:10px;border:1px solid var(--line)
+}
+.dlist .it .dli{font-size:16px;flex-shrink:0;line-height:1}
+.dlist .it .dlc .dlt{font-weight:700;font-size:13px}
+.dlist .it .dlc .dld{color:var(--ink3);font-size:11.5px;margin-top:3px}
+
+.timeline{position:relative;padding-inline-start:30px;margin-top:8px}
+.timeline::before{
+  content:"";position:absolute;inset-inline-start:9px;top:6px;bottom:6px;
+  width:2px;background:var(--line2)
+}
+.tl-item{position:relative;margin-bottom:18px;font-size:12.5px;line-height:1.6}
+.tl-item::before{
+  content:"";position:absolute;inset-inline-start:-26px;top:4px;width:11px;height:11px;
+  border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px var(--bg2)
+}
+.tl-item.done::before{background:var(--grn)}
+.tl-item.rejected::before{background:var(--red)}
+.tl-item.pending::before{background:var(--line3)}
+.tl-item .tl-time{
+  font-family:var(--mono);font-size:10.5px;color:var(--ink3);
+  margin-bottom:4px;direction:ltr;display:block
+}
+.tl-item .tl-title{font-weight:700;color:var(--ink)}
+.tl-item .tl-desc{color:var(--ink3);font-size:11.5px;margin-top:2px}
+
+/* ═══════════════════════════════════════════════════════════════
+   PIPELINE
+   ═══════════════════════════════════════════════════════════════ */
+.pipeline{
+  display:flex;align-items:center;gap:2px;flex-wrap:wrap;
+  background:var(--bg2);padding:16px;border-radius:12px;border:1px solid var(--line);
+  margin-bottom:18px;overflow-x:auto
+}
+.pipe-step{
+  display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:9px;
+  background:var(--panel);border:1px solid var(--line);font-size:11.5px;font-weight:600;
+  color:var(--ink3);white-space:nowrap;flex-shrink:0
+}
+.pipe-step.done{background:var(--grnSoft);border-color:rgba(52,211,153,.4);color:var(--grn)}
+.pipe-step.current{
+  background:var(--amberSoft);border-color:rgba(245,165,36,.5);
+  color:var(--amber);box-shadow:0 0 0 3px var(--amberSoft)
+}
+.pipe-arrow{color:var(--ink3);font-size:11px;flex-shrink:0}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROGRESS BARS & CHARTS
+   ═══════════════════════════════════════════════════════════════ */
+.hbar-row{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.hbar-row .lb{
+  font-size:12px;width:170px;flex-shrink:0;color:var(--ink2);
+  display:flex;align-items:center;gap:7px
+}
+.hbar-track{
+  flex:1;height:10px;background:var(--bg2);border-radius:6px;
+  overflow:hidden;min-width:80px;border:1px solid var(--line)
+}
+.hbar-fill{height:100%;border-radius:6px;transition:width .7s cubic-bezier(.16,1,.3,1)}
+.hbar-row .pct{
+  font-size:11.5px;font-weight:700;width:56px;text-align:end;flex-shrink:0;
+  font-family:var(--mono);direction:ltr
+}
+
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:180px;padding:12px 4px}
+.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.chart-col .bar{width:100%;border-radius:5px 5px 2px 2px;transition:height .6s cubic-bezier(.16,1,.3,1);min-height:2px}
+.chart-col .val{font-size:9.5px;color:var(--ink3);font-family:var(--mono);direction:ltr}
+.chart-col .lbl{font-size:10px;color:var(--ink3);font-family:var(--mono);white-space:nowrap}
+
+.donut-wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.donut{position:relative;width:180px;height:180px;flex-shrink:0}
+.donut svg{transform:rotate(-90deg)}
+.donut-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center
+}
+.donut-center .dv{
+  font-size:26px;font-weight:800;font-family:var(--mono);
+  direction:ltr;letter-spacing:-.02em
+}
+.donut-center .dl{
+  font-size:10.5px;color:var(--ink3);text-transform:uppercase;
+  letter-spacing:.06em;font-weight:700;margin-top:3px
+}
+.donut-legend{display:flex;flex-direction:column;gap:9px;flex:1;min-width:180px}
+.donut-legend .li{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.donut-legend .sw{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+.donut-legend .ln{flex:1;color:var(--ink2)}
+.donut-legend .lv{font-family:var(--mono);font-weight:700;direction:ltr}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════════════════════════ */
+.toast-container{
+  position:fixed;bottom:24px;inset-inline-end:24px;z-index:600;
+  display:flex;flex-direction:column;gap:10px;max-width:380px;pointer-events:none
+}
+.toast{
+  pointer-events:auto;background:var(--panel);border:1px solid var(--line);
+  border-inline-start:4px solid var(--cyan);border-radius:12px;padding:14px 17px;
+  font-size:12.5px;box-shadow:var(--shadow-lg);display:flex;gap:12px;align-items:flex-start;
+  animation:toastIn .3s cubic-bezier(.16,1,.3,1);line-height:1.55
+}
+.toast.ok{border-inline-start-color:var(--grn)}
+.toast.warn{border-inline-start-color:var(--org)}
+.toast.danger{border-inline-start-color:var(--red)}
+.toast.info{border-inline-start-color:var(--cyan)}
+.toast .ti{font-size:17px;line-height:1;flex-shrink:0;margin-top:1px}
+.toast .tm{flex:1;color:var(--ink)}
+@keyframes toastIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+
+/* ═══════════════════════════════════════════════════════════════
+   NOTIFICATIONS
+   ═══════════════════════════════════════════════════════════════ */
+.notif-panel{
+  position:fixed;top:0;inset-inline-end:0;bottom:0;width:400px;max-width:100%;
+  background:var(--bg2);border-inline-start:1px solid var(--line);z-index:430;
+  transform:translateX(105%);transition:transform .3s cubic-bezier(.16,1,.3,1);
+  display:flex;flex-direction:column;box-shadow:var(--shadow-lg)
+}
+html[dir="rtl"] .notif-panel{transform:translateX(-105%)}
+.notif-panel.open{transform:none!important}
+.notif-head{
+  padding:18px 20px;border-bottom:1px solid var(--line);display:flex;
+  align-items:center;justify-content:space-between;gap:10px
+}
+.notif-head h3{font-size:15px;font-weight:800}
+.notif-tabs{
+  display:flex;gap:5px;padding:11px 20px;border-bottom:1px solid var(--line);overflow-x:auto
+}
+.ntab{
+  font-size:11.5px;font-weight:700;padding:6px 12px;border-radius:7px;
+  color:var(--ink3);background:var(--panel);white-space:nowrap
+}
+.ntab.on{color:var(--amber);background:var(--amberSoft)}
+.notif-list{flex:1;overflow-y:auto}
+.notif-item{
+  padding:15px 20px;border-bottom:1px solid var(--line);display:flex;gap:13px;
+  cursor:pointer;transition:.12s;position:relative
+}
+.notif-item:hover{background:var(--panel)}
+.notif-item.unread{background:var(--amberSoft)}
+.notif-item.unread::before{
+  content:"";position:absolute;inset-inline-start:7px;top:50%;transform:translateY(-50%);
+  width:5px;height:5px;border-radius:50%;background:var(--amber)
+}
+.notif-item .ni{
+  width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+  font-size:16px;flex-shrink:0
+}
+.notif-item .nb{flex:1;min-width:0}
+.notif-item .nt{font-size:13px;font-weight:700;line-height:1.35;margin-bottom:4px}
+.notif-item .nd{font-size:11.5px;color:var(--ink3);line-height:1.5}
+.notif-item .ntime{font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:6px}
+
+/* ═══════════════════════════════════════════════════════════════
+   COMMAND & SEARCH
+   ═══════════════════════════════════════════════════════════════ */
+#cmdOverlay{
+  position:fixed;inset:0;z-index:450;display:none;background:rgba(0,0,0,.6);
+  backdrop-filter:blur(8px);align-items:flex-start;justify-content:center;padding-top:14vh
+}
+#cmdOverlay.show{display:flex}
+.cmd-panel{
+  width:620px;max-width:92vw;background:var(--bg2);border:1px solid var(--line2);
+  border-radius:14px;box-shadow:var(--shadow-lg);overflow:hidden;max-height:60vh;
+  display:flex;flex-direction:column
+}
+.cmd-panel input{
+  width:100%;padding:17px 20px;border:none;outline:none;background:none;
+  border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)
+}
+.cmd-list{overflow-y:auto;padding:9px}
+.cmd-item{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:9px;
+  cursor:pointer;font-size:13px;transition:.1s
+}
+.cmd-item:hover,.cmd-item.hl{background:var(--panel)}
+.cmd-item .ci-i{
+  width:28px;height:28px;border-radius:7px;background:var(--panel2);
+  display:grid;place-items:center;font-size:13px;flex-shrink:0
+}
+.cmd-item .ci-k{
+  margin-inline-start:auto;font-family:var(--mono);font-size:10px;
+  color:var(--ink3);border:1px solid var(--line2);padding:1px 7px;border-radius:4px
+}
+
+#searchOverlay{
+  position:fixed;inset:0;z-index:440;display:none;background:rgba(0,0,0,.6);
+  backdrop-filter:blur(6px);padding-top:12vh;align-items:flex-start;justify-content:center
+}
+#searchOverlay.show{display:flex}
+.search-panel{
+  width:700px;max-width:94vw;background:var(--bg2);border:1px solid var(--line2);
+  border-radius:14px;box-shadow:var(--shadow-lg);overflow:hidden;max-height:70vh;
+  display:flex;flex-direction:column
+}
+.search-head{
+  display:flex;align-items:center;gap:12px;padding:17px 20px;
+  border-bottom:1px solid var(--line)
+}
+.search-head input{flex:1;background:none;border:none;outline:none;color:var(--ink);font-size:15px}
+.search-results{overflow-y:auto;padding:9px}
+.search-result{
+  display:flex;align-items:center;gap:13px;padding:12px 15px;
+  border-radius:10px;cursor:pointer;transition:.1s
+}
+.search-result:hover{background:var(--panel)}
+.search-result .sr-i{
+  width:34px;height:34px;border-radius:9px;background:var(--panel2);
+  display:grid;place-items:center;font-size:15px;flex-shrink:0
+}
+.search-result .sr-t{font-size:13px;font-weight:600}
+.search-result .sr-d{font-size:11px;color:var(--ink3);margin-top:2px}
+.search-empty{padding:40px 20px;text-align:center;color:var(--ink3);font-size:13px}
+
+/* ═══════════════════════════════════════════════════════════════
+   APPROVAL CARDS
+   ═══════════════════════════════════════════════════════════════ */
+.approval-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:16px;transition:.15s;display:flex;flex-direction:column;gap:10px
+}
+.approval-card:hover{border-color:var(--line2);transform:translateY(-2px)}
+.approval-card.urgent{border-inline-start:4px solid var(--red)}
+.approval-card.normal{border-inline-start:4px solid var(--cyan)}
+.approval-card .ac-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.approval-card .ac-no{font-family:var(--mono);font-size:12px;font-weight:700}
+.approval-card .ac-desc{font-size:13.5px;font-weight:700;line-height:1.35}
+.approval-card .ac-meta{font-size:11.5px;color:var(--ink3);display:flex;gap:12px;flex-wrap:wrap}
+.approval-card .ac-amt{
+  font-family:var(--mono);font-size:18px;font-weight:800;direction:ltr;
+  letter-spacing:-.02em;color:var(--amber)
+}
+.approval-card .ac-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+
+/* ═══════════════════════════════════════════════════════════════
+   JOURNAL TABLE
+   ═══════════════════════════════════════════════════════════════ */
+.journal-table{width:100%;font-size:12.5px;border-collapse:collapse}
+.journal-table th{
+  background:var(--bg2);padding:10px 14px;text-align:start;font-size:10.5px;
+  text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);
+  border-bottom:1px solid var(--line2)
+}
+.journal-table td{padding:10px 14px;border-bottom:1px solid var(--line)}
+.journal-table tr:last-child td{border-bottom:2px solid var(--line2)}
+.journal-table .total-row td{
+  background:var(--bg2);font-weight:800;font-family:var(--mono);
+  direction:ltr;text-align:end;border-top:2px solid var(--line2)
+}
+.journal-table .total-row td:first-child{
+  text-align:start;font-family:var(--sans);direction:rtl
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ZATCA QR
+   ═══════════════════════════════════════════════════════════════ */
+.zatca-qr{
+  display:inline-block;padding:14px;background:#fff;border-radius:12px;
+  box-shadow:0 4px 16px rgba(0,0,0,.3)
+}
+.zatca-qr svg{display:block}
+
+.saudi-ribbon{
+  display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(52,211,153,.15),rgba(56,189,248,.12));
+  color:var(--grn);font-size:11px;font-weight:700;letter-spacing:.03em
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FILTER CHIPS
+   ═══════════════════════════════════════════════════════════════ */
+.filter-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{
+  font-size:12px;font-weight:600;padding:7px 14px;border-radius:20px;background:var(--panel);
+  border:1px solid var(--line2);color:var(--ink2);cursor:pointer;transition:.12s;white-space:nowrap
+}
+.chip:hover{border-color:var(--line3);color:var(--ink)}
+.chip.on{background:var(--amberSoft);border-color:var(--amber);color:var(--amber)}
+
+/* ═══════════════════════════════════════════════════════════════
+   CONFIG EDITOR
+   ═══════════════════════════════════════════════════════════════ */
+.matrix-editor{
+  background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;
+  font-family:var(--mono);font-size:12px;direction:ltr;overflow-x:auto
+}
+.matrix-editor pre{color:var(--cyan);white-space:pre;line-height:1.7}
+.matrix-editor .key{color:var(--amber)}
+.matrix-editor .str{color:var(--grn)}
+.matrix-editor .num{color:var(--pink)}
+.matrix-editor .bool{color:var(--pur)}
+
+/* ═══════════════════════════════════════════════════════════════
+   MOBILE
+   ═══════════════════════════════════════════════════════════════ */
+#mobileMenu{display:none}
+@media(max-width:900px){
+  #side{transform:translateX(-105%)}
+  html[dir="rtl"] #side{transform:translateX(105%)}
+  #side.open{transform:none!important}
+  #main{margin-inline-start:0}
+  .view{padding:18px 16px}
+  .topbar{padding:10px 16px;gap:10px}
+  .ttl{font-size:17px}
+  .search{display:none}
+  .user-chip .nm,.user-chip .rl{display:none}
+  .user-chip{padding:4px}
+  .notif-panel{width:100%}
+  #mobileMenu{display:grid}
+  .drawer{width:100%}
+  .modal-center{width:94vw;max-height:92vh}
+  .modal-center.wide{width:94vw}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     LOGIN
+     ═══════════════════════════════════════════════════════════════ -->
+<div id="login">
+  <div class="login-box">
+    <div class="login-brand">
+      <div class="login-logo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L4 5v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V5l-8-3z" stroke="#f5a524" stroke-width="1.6"/>
+          <path d="M9 12l2 2 4-4" stroke="#f5a524" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Sentinel Finance</h1>
+        <div class="sub">Enterprise Financial Management · SOCPA Compliant</div>
+      </div>
+    </div>
+
+    <div id="step-role">
+      <div class="login-step-title">تسجيل الدخول</div>
+      <div class="login-step-sub">مرحبًا بك في نظام الإدارة المالية المؤسسي. اختر دورك للدخول إلى العرض التوضيحي.</div>
+
+      <div class="field">
+        <label>الدور (Role)</label>
+        <select id="roleSelect"></select>
+      </div>
+
+      <div class="field">
+        <label>الشركة (Company)</label>
+        <select id="companySelect">
+          <option value="ACME-SA">🏢 شركة أكمي الصناعية — ACME-SA</option>
+          <option value="ACME-RUH">🏢 أكمي الرياض — فرع</option>
+          <option value="ACME-JED">🏢 أكمي جدة — فرع</option>
+          <option value="GROUP">🌐 المجموعة القابضة — Consolidated</option>
+        </select>
+      </div>
+
+      <div class="role-preview" id="rolePreview"></div>
+
+      <button class="btn-primary" onclick="handleLogin()">الدخول إلى النظام →</button>
+
+      <div class="login-hint">
+        🇸🇦 <b>متوافق مع:</b> SOCPA · ZATCA Fatoora · VAT 15% · WHT · Zakat<br>
+        🔐 كل عملية تُسجَّل في سجل تدقيق غير قابل للتعديل
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     APP SHELL
+     ═══════════════════════════════════════════════════════════════ -->
+<div id="app">
+  <div id="shell">
+    <aside id="side">
+      <div class="brand" onclick="goto('dashboard')">
+        <div class="logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V5l-8-3z" stroke="#f5a524" stroke-width="1.7"/>
+            <path d="M9 12l2 2 4-4" stroke="#f5a524" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Sentinel</h1>
+          <div class="tag">Finance Module</div>
+        </div>
+      </div>
+
+      <div class="idcard" id="idcard" onclick="showProfile()"></div>
+
+      <nav id="navList"></nav>
+
+      <div class="nav-foot">
+        <div class="theme-tog" onclick="toggleTheme()">
+          <div class="tog"></div>
+          <span id="themeLbl">داكن</span>
+        </div>
+        <button class="icobtn" style="width:36px;height:36px" onclick="logout()" title="تسجيل الخروج">⏻</button>
+      </div>
+    </aside>
+
+    <main id="main">
+      <div class="topbar">
+        <button class="icobtn" id="mobileMenu" onclick="toggleSide()">☰</button>
+        <div>
+          <div class="crumb" id="crumb">Finance</div>
+          <div class="ttl" id="pageTitle">Dashboard</div>
+        </div>
+        <div class="spacer"></div>
+        <div class="search" onclick="openSearch()">
+          <span style="opacity:.5">🔍</span>
+          <input placeholder="ابحث في كل شيء…" readonly>
+          <span class="kbd">⌘K</span>
+        </div>
+        <button class="icobtn" onclick="openCmd()" title="Command Palette">⌘</button>
+        <button class="icobtn" onclick="toggleNotif()" title="الإشعارات">
+          🔔<span class="dot" id="notifDot"></span>
+        </button>
+        <div class="user-chip" onclick="showProfile()">
+          <div class="avatar" id="topAvatar" style="width:30px;height:30px;font-size:11px">—</div>
+          <div>
+            <div class="nm" id="topName">—</div>
+            <div class="rl" id="topRole">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="viewRoot"></div>
+    </main>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS PANEL -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-head">
+    <h3>🔔 الإشعارات</h3>
+    <div style="display:flex;gap:6px">
+      <button class="btn-sm" onclick="markAllRead()">تعليم الكل كمقروء</button>
+      <button class="icobtn" style="width:32px;height:32px" onclick="toggleNotif()">✕</button>
+    </div>
+  </div>
+  <div class="notif-tabs">
+    <button class="ntab on" onclick="filterNotif('all',this)">الكل</button>
+    <button class="ntab" onclick="filterNotif('unread',this)">غير مقروء</button>
+    <button class="ntab" onclick="filterNotif('approval',this)">الاعتمادات</button>
+    <button class="ntab" onclick="filterNotif('budget',this)">الموازنة</button>
+    <button class="ntab" onclick="filterNotif('system',this)">النظام</button>
+  </div>
+  <div class="notif-list" id="notifList"></div>
+</div>
+
+<!-- SEARCH OVERLAY -->
+<div id="searchOverlay" onclick="if(event.target===this)closeSearch()">
+  <div class="search-panel" onclick="event.stopPropagation()">
+    <div class="search-head">
+      <span style="opacity:.5;font-size:17px">🔍</span>
+      <input id="searchInput" placeholder="ابحث عن معاملة، حساب، مورّد، تقرير…" oninput="runSearch(this.value)">
+      <button class="btn-sm" onclick="closeSearch()">ESC</button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<!-- COMMAND PALETTE -->
+<div id="cmdOverlay" onclick="if(event.target===this)closeCmd()">
+  <div class="cmd-panel" onclick="event.stopPropagation()">
+    <input id="cmdInput" placeholder="اكتب أمرًا… (مثال: PR، Invoice، Journal)" oninput="runCmd(this.value)" onkeydown="cmdKeydown(event)">
+    <div class="cmd-list" id="cmdList"></div>
+  </div>
+</div>
+
+<!-- MODAL ROOT -->
+<div id="modalRoot"></div>
+<div class="toast-container" id="toastRoot"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   SENTINEL FINANCE — Interactive Application
+   ═══════════════════════════════════════════════════════════════════ */
+
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const pad = n => String(n).padStart(2, '0');
+const fmtMoney = (n, cur = 'SAR') => {
+  const sign = n < 0 ? '-' : '';
+  return sign + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+};
+const fmtDate = d => {
+  const x = new Date(d);
+  return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;
+};
+const fmtDateTime = d => {
+  const x = new Date(d);
+  return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())} ${pad(x.getHours())}:${pad(x.getMinutes())}`;
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   ROLES & CLEARANCE
+   ═══════════════════════════════════════════════════════════════════ */
+const ROLES = {
+  admin:      { label:'مدير النظام',    name:'أ. أحمد الرشيد',    initials:'AR', avatar:'#a78bfa', clr:'topsecret',    perms:'all' },
+  cfo:        { label:'المدير المالي',  name:'م. سارة العمري',    initials:'SO', avatar:'#34d399', clr:'secret',       perms:'finance_all' },
+  finmgr:     { label:'مدير الحسابات',  name:'خ. خالد الحربي',    initials:'KH', avatar:'#38bdf8', clr:'confidential', perms:'finance_mgr' },
+  accountant: { label:'محاسب عام',      name:'أ. نورة القحطاني',  initials:'NC', avatar:'#f5a524', clr:'restricted',   perms:'accountant' },
+  apacct:     { label:'محاسب الدائنين', name:'م. فهد الدوسري',    initials:'FD', avatar:'#fb923c', clr:'restricted',   perms:'ap' },
+  aracct:     { label:'محاسب المدينين', name:'أ. هند الزهراني',   initials:'HZ', avatar:'#f87171', clr:'restricted',   perms:'ar' },
+  approver:   { label:'مسؤول اعتماد',   name:'م. ماجد العتيبي',   initials:'MO', avatar:'#facc15', clr:'confidential', perms:'approve' },
+  deptmgr:    { label:'مدير القسم',     name:'أ. عبدالله الشمري', initials:'AS', avatar:'#22d3ee', clr:'internal',     perms:'dept' },
+  requester:  { label:'طالب',           name:'أ. ريم السالم',     initials:'RS', avatar:'#94a3b8', clr:'internal',     perms:'request' },
+  auditor:    { label:'مراجع داخلي',    name:'م. طلال المطيري',   initials:'TM', avatar:'#818cf8', clr:'topsecret',    perms:'audit_only' },
+  bankrec:    { label:'مسؤول التسوية',  name:'أ. منى الفهد',      initials:'MF', avatar:'#c084fc', clr:'restricted',   perms:'bankrec' }
+};
+
+const RANK = { internal:1, confidential:2, restricted:3, secret:4, topsecret:5 };
+const CLR = {
+  internal:     { label:'داخلي',        hex:'#3a8d4a' },
+  confidential: { label:'سري',          hex:'#2f7fe0' },
+  restricted:   { label:'مقيّد',        hex:'#c2790f' },
+  secret:       { label:'سري للغاية',   hex:'#d6453d' },
+  topsecret:    { label:'بالغ السرية',  hex:'#9d5bf0' }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODULES / NAVIGATION
+   ═══════════════════════════════════════════════════════════════════ */
+const MODULES = [
+  { id:'dashboard',   label:'لوحة القيادة',                icon:'◎',  sec:'نظرة عامة', clr:'internal' },
+  { id:'analytics',   label:'التحليلات',                    icon:'📈', sec:'نظرة عامة', clr:'confidential' },
+  { id:'transactions',label:'المعاملات',                    icon:'📋', sec:'العمليات',  clr:'internal',  badge:12 },
+  { id:'budget',      label:'الموازنات',                    icon:'🎯', sec:'العمليات',  clr:'internal' },
+  { id:'ap',          label:'الدائنون (AP)',                icon:'📥', sec:'العمليات',  clr:'restricted', badge:8 },
+  { id:'ar',          label:'المدينون (AR)',                icon:'📤', sec:'العمليات',  clr:'restricted' },
+  { id:'expenses',    label:'المصروفات',                    icon:'💳', sec:'العمليات',  clr:'internal',  badge:5 },
+  { id:'cash',        label:'النقدية',                      icon:'💰', sec:'الخزينة',   clr:'confidential' },
+  { id:'banking',     label:'البنوك',                       icon:'🏦', sec:'الخزينة',   clr:'restricted' },
+  { id:'gl',          label:'دفتر الأستاذ',                 icon:'📚', sec:'المحاسبة',  clr:'restricted' },
+  { id:'assets',      label:'الأصول الثابتة',               icon:'🏭', sec:'المحاسبة',  clr:'internal' },
+  { id:'intercompany',label:'بين الشركات',                  icon:'🔄', sec:'المحاسبة',  clr:'confidential' },
+  { id:'closing',     label:'الإغلاق الدوري',               icon:'🔒', sec:'المحاسبة',  clr:'confidential' },
+  { id:'reports',     label:'التقارير',                     icon:'📊', sec:'التحليلات', clr:'confidential' },
+  { id:'approvals',   label:'الاعتمادات',                   icon:'✓',  sec:'العمل',     clr:'internal',  badge:7 },
+  { id:'zatca',       label:'ZATCA / الفاتورة الإلكترونية', icon:'🇸🇦', sec:'الامتثال',  clr:'confidential' },
+  { id:'audit',       label:'سجل التدقيق',                  icon:'⏱', sec:'الامتثال',  clr:'secret' },
+  { id:'settings',    label:'الإعدادات',                    icon:'⚙', sec:'النظام',    clr:'topsecret' }
+];
+
+const VIEWS = {};
+
+/* ═══════════════════════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════════════════════ */
+const S = {
+  roleKey: 'cfo',
+  company: 'ACME-SA',
+  companyName: 'شركة أكمي الصناعية',
+  view: 'dashboard',
+  theme: 'dark',
+  sideOpen: false,
+  notifs: [],
+  notifFilter: 'all',
+  notifsOpen: false,
+  modal: null
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   SAMPLE DATA
+   ═══════════════════════════════════════════════════════════════════ */
+const COA = [
+  { code:'10000', nameEn:'Assets',             nameAr:'الأصول',               type:'ASSET',     level:1, balance:4850000 },
+  { code:'10100', nameEn:'Current Assets',     nameAr:'الأصول المتداولة',      type:'ASSET',     level:2, balance:2100000 },
+  { code:'10101', nameEn:'Cash on Hand',       nameAr:'النقدية بالصندوق',      type:'ASSET',     level:3, balance:85000 },
+  { code:'10102', nameEn:'Cash at Bank',       nameAr:'النقدية بالبنك',        type:'ASSET',     level:3, balance:1720000 },
+  { code:'10200', nameEn:'A/R',                nameAr:'المدينون',             type:'ASSET',     level:2, balance:645000 },
+  { code:'10500', nameEn:'Input VAT',          nameAr:'ض.ق.م المدخلات',        type:'ASSET',     level:2, balance:128000 },
+  { code:'11100', nameEn:'PPE',                nameAr:'الممتلكات والآلات',     type:'ASSET',     level:3, balance:2750000 },
+  { code:'20000', nameEn:'Liabilities',        nameAr:'الالتزامات',            type:'LIABILITY', level:1, balance:2350000 },
+  { code:'20101', nameEn:'A/P',                nameAr:'الدائنون',             type:'LIABILITY', level:3, balance:1085000 },
+  { code:'20103', nameEn:'Output VAT',         nameAr:'ض.ق.م المخرجات',        type:'LIABILITY', level:3, balance:186000 },
+  { code:'20104', nameEn:'WHT Payable',        nameAr:'ضريبة الاستقطاع',       type:'LIABILITY', level:3, balance:34000 },
+  { code:'20105', nameEn:'Zakat Provision',    nameAr:'مخصص الزكاة',          type:'LIABILITY', level:3, balance:125000 },
+  { code:'30000', nameEn:'Equity',             nameAr:'حقوق الملكية',          type:'EQUITY',    level:1, balance:2500000 },
+  { code:'40000', nameEn:'Revenue',            nameAr:'الإيرادات',             type:'REVENUE',   level:1, balance:3200000 },
+  { code:'40100', nameEn:'Sales Revenue',      nameAr:'إيرادات المبيعات',      type:'REVENUE',   level:2, balance:2900000 },
+  { code:'50000', nameEn:'Expenses',           nameAr:'المصروفات',             type:'EXPENSE',   level:1, balance:1980000 },
+  { code:'50200', nameEn:'Salaries',           nameAr:'الرواتب والأجور',       type:'EXPENSE',   level:2, balance:850000 },
+  { code:'50300', nameEn:'Rent',               nameAr:'الإيجار',               type:'EXPENSE',   level:2, balance:340000 },
+  { code:'50500', nameEn:'Professional Fees',  nameAr:'أتعاب مهنية',           type:'EXPENSE',   level:2, balance:225000 },
+  { code:'50900', nameEn:'Miscellaneous',      nameAr:'مصروفات متنوعة',        type:'EXPENSE',   level:2, balance:118000 }
+];
+
+const VENDORS = [
+  { code:'V-001', name:'شركة الرياض للتوريدات',      vat:'300111222333444', balance:245000 },
+  { code:'V-002', name:'مجموعة الخليج التجارية',     vat:'300222333444555', balance:186500 },
+  { code:'V-003', name:'مؤسسة الأمانة للمقاولات',    vat:'300333444555666', balance:87400 },
+  { code:'V-004', name:'شركة الابتكار التقني',       vat:'300444555666777', balance:0 },
+  { code:'V-005', name:'الشركة العربية للاستشارات',  vat:'300555666777888', balance:126000 }
+];
+
+const BUDGETS = [
+  { code:'BUD-2026-OPEX', name:'الموازنة التشغيلية 2026', total:5000000, committed:2850000, actual:1920000, cc:'FIN-01',  status:'approved' },
+  { code:'BUD-2026-CAPEX',name:'الموازنة الرأسمالية 2026', total:8000000, committed:3200000, actual:1450000, cc:'CAPEX',   status:'approved' },
+  { code:'BUD-2026-IT',   name:'موازنة تقنية المعلومات',   total:1200000, committed:890000,  actual:620000,  cc:'IT-01',   status:'approved' },
+  { code:'BUD-2026-HR',   name:'موازنة الموارد البشرية',   total:2500000, committed:1580000, actual:1230000, cc:'HR-01',   status:'approved' },
+  { code:'BUD-2026-MKT',  name:'موازنة التسويق',          total:800000,  committed:510000,  actual:340000,  cc:'MKT-01',  status:'revised' },
+  { code:'BUD-2026-OPS',  name:'موازنة العمليات',          total:3500000, committed:2100000, actual:1580000, cc:'OPS-01',  status:'approved' }
+];
+
+const TRANSACTIONS = [
+  { no:'PR-2026-0001',  type:'PR',  desc:'توريد أجهزة حاسب للمكتب',      vendor:'شركة الابتكار التقني',       amount:85000,  vat:12750, total:97750,  status:'submitted',   date:'2026-10-01', requester:'ريم السالم',     dept:'IT',    costCenter:'IT-01'  },
+  { no:'PO-2026-0034',  type:'PO',  desc:'خدمات استشارية قانونية',        vendor:'الشركة العربية للاستشارات',  amount:120000, vat:18000, total:138000, status:'approved',    date:'2026-09-28', requester:'عبدالله الشمري', dept:'LEGAL', costCenter:'FIN-01' },
+  { no:'AP-2026-01452', type:'AP',  desc:'فاتورة مورد - الرياض للتوريدات', vendor:'شركة الرياض للتوريدات',      amount:245000, vat:36750, wht:12250, total:269500, status:'in_approval', date:'2026-09-30', requester:'فهد الدوسري', dept:'OPS', costCenter:'OPS-01' },
+  { no:'AP-2026-01453', type:'AP',  desc:'صيانة معدات المصنع',           vendor:'مؤسسة الأمانة للمقاولات',    amount:87500,  vat:13125, total:100625, status:'posted',      date:'2026-09-29', requester:'فهد الدوسري', dept:'OPS', costCenter:'OPS-01' },
+  { no:'AP-2026-01454', type:'AP',  desc:'اشتراك سنوي - نظام CRM',       vendor:'شركة الابتكار التقني',       amount:65000,  vat:9750,  total:74750,  status:'paid',        date:'2026-09-25', requester:'خالد الحربي', dept:'IT',  costCenter:'IT-01'  },
+  { no:'AR-2026-00891', type:'AR',  desc:'فاتورة مبيعات - عميل أ',        vendor:'عميل الرياض للتجارة',        amount:450000, vat:67500, total:517500, status:'posted',      date:'2026-09-20', requester:'هند الزهراني', dept:'SALES', costCenter:'SALES-01' },
+  { no:'AR-2026-00892', type:'AR',  desc:'فاتورة خدمات - عميل ب',         vendor:'مجموعة الأعمال المتحدة',     amount:180000, vat:27000, total:207000, status:'overdue',     date:'2026-08-15', requester:'هند الزهراني', dept:'SALES', costCenter:'SALES-01' },
+  { no:'EXP-2026-00342',type:'EXP', desc:'مطالبة مصروفات - رحلة عمل',     vendor:'—',                          amount:12500,  vat:0,     total:12500,  status:'approved',    date:'2026-09-27', requester:'ريم السالم',     dept:'IT',    costCenter:'IT-01'  },
+  { no:'PAY-2026-00121',type:'PAY', desc:'دفعة لمورد - الرياض للتوريدات', vendor:'شركة الرياض للتوريدات',      amount:245000, vat:0,     total:245000, status:'executed',    date:'2026-09-26', requester:'خالد الحربي', dept:'FIN',   costCenter:'FIN-01' },
+  { no:'PR-2026-0002',  type:'PR',  desc:'تجديد تراخيص برامج',            vendor:'شركة الابتكار التقني',       amount:42000,  vat:6300,  total:48300,  status:'draft',       date:'2026-10-02', requester:'ريم السالم',     dept:'IT',    costCenter:'IT-01'  },
+  { no:'JV-2026-00891', type:'JV',  desc:'قيد إهلاك شهري - سبتمبر',       vendor:'—',                          amount:145000, vat:0,     total:145000, status:'posted',      date:'2026-09-30', requester:'نورة القحطاني',  dept:'FIN',   costCenter:'FIN-01' },
+  { no:'AP-2026-01455', type:'AP',  desc:'فاتورة كهرباء - سبتمبر',         vendor:'الشركة السعودية للكهرباء',  amount:34000,  vat:5100,  total:39100,  status:'exception',   date:'2026-10-01', requester:'فهد الدوسري',   dept:'OPS',   costCenter:'OPS-01' }
+];
+
+const APPROVALS = [
+  { no:'PR-2026-0001',  desc:'توريد أجهزة حاسب',        amount:97750,  requester:'ريم السالم',     step:1, total:2, role:'مدير القسم',     age:'2h', urgent:false },
+  { no:'AP-2026-01452', desc:'فاتورة الرياض للتوريدات', amount:269500, requester:'فهد الدوسري',   step:2, total:3, role:'مدير الحسابات',   age:'5h', urgent:true  },
+  { no:'PO-2026-0035',  desc:'طلب شراء خوادم جديدة',    amount:520000, requester:'ريم السالم',     step:1, total:3, role:'مدير الحسابات',   age:'1d', urgent:true  },
+  { no:'EXP-2026-00345',desc:'مطالبة مصروفات - مؤتمر',  amount:18700,  requester:'ماجد العتيبي',   step:1, total:1, role:'مدير القسم',     age:'3h', urgent:false },
+  { no:'PAY-2026-00123',desc:'دفعة لمورد الخليج',       amount:186500, requester:'فهد الدوسري',   step:1, total:2, role:'CFO',           age:'6h', urgent:false },
+  { no:'JV-2026-00892', desc:'قيد تسوية بنكية',         amount:45200,  requester:'منى الفهد',      step:1, total:2, role:'مدير الحسابات',   age:'1h', urgent:false },
+  { no:'PR-2026-0003',  desc:'صيانة مكيفات المبنى',     amount:28500,  requester:'عبدالله الشمري', step:2, total:2, role:'CFO',           age:'4h', urgent:false }
+];
+
+const AUDIT_LOG = [
+  { actor:'سارة العمري',  role:'CFO',          action:'APPROVE',       entity:'AP-2026-01453',          desc:'اعتماد فاتورة مورد - صيانة معدات', before:'IN_APPROVAL', after:'APPROVED',   ts:'2026-10-03 14:32:11' },
+  { actor:'فهد الدوسري',  role:'محاسب الدائنين',action:'POST',          entity:'AP-2026-01453',          desc:'ترحيل فاتورة إلى دفتر الأستاذ',   before:'APPROVED',    after:'POSTED',     ts:'2026-10-03 14:35:22' },
+  { actor:'نورة القحطاني',role:'محاسب عام',    action:'CREATE',        entity:'JV-2026-00891',          desc:'إنشاء قيد إهلاك شهري',             before:'—',           after:'DRAFT',      ts:'2026-10-03 13:14:08' },
+  { actor:'خالد الحربي',  role:'مدير الحسابات', action:'UPDATE',        entity:'BUD-2026-MKT',           desc:'تعديل بند التسويق',                before:'500,000',     after:'800,000',    ts:'2026-10-03 12:48:55', reason:'توسيع الحملة الإعلانية للربع الرابع' },
+  { actor:'منى الفهد',    role:'مسؤول التسوية', action:'RECONCILE',     entity:'BANK-001',               desc:'تسوية حساب البنك الأهلي - سبتمبر',  before:'UNMATCHED',   after:'RECONCILED', ts:'2026-10-03 11:22:47' },
+  { actor:'ريم السالم',   role:'طالب',         action:'CREATE',        entity:'PR-2026-0002',           desc:'إنشاء طلب شراء - تجديد تراخيص',   before:'—',           after:'DRAFT',      ts:'2026-10-02 16:05:14' },
+  { actor:'طلال المطيري', role:'مراجع داخلي',   action:'READ',          entity:'AP-2026-01452',          desc:'قراءة فاتورة عالية القيمة',        before:'—',           after:'—',          ts:'2026-10-02 15:30:00' },
+  { actor:'أحمد الرشيد',  role:'مدير النظام',   action:'CONFIG_CHANGE', entity:'finance.approval.matrix',desc:'تعديل حد اعتماد مدير القسم',        before:'50,000',      after:'100,000',    ts:'2026-10-01 10:15:33', reason:'قرار مجلس الإدارة رقم 12/2026' }
+];
+
+const NOTIFS_DATA = [
+  { id:'N1', type:'approval', icon:'✓', title:'طلب اعتماد جديد',      body:'طلب شراء PR-2026-0001 بقيمة 97,750 ر.س بانتظار اعتمادك', ts:new Date(Date.now()-15*60000),  unread:true,  lvl:'warning' },
+  { id:'N2', type:'budget',   icon:'🎯',title:'تجاوز في الموازنة',     body:'موازنة التسويق استهلكت 106% من الرصيد المتاح',            ts:new Date(Date.now()-45*60000),  unread:true,  lvl:'danger'  },
+  { id:'N3', type:'approval', icon:'✓', title:'فاتورة عالية القيمة',   body:'AP-2026-01452 بقيمة 269,500 ر.س تحتاج اعتماد CFO',       ts:new Date(Date.now()-2*3600000), unread:true,  lvl:'warning' },
+  { id:'N4', type:'system',   icon:'🇸🇦',title:'ZATCA — فاتورة معتمدة', body:'تم إرسال الفاتورة SIM-2026-00145 إلى منصة فاتورة',       ts:new Date(Date.now()-3*3600000), unread:false, lvl:'info'    },
+  { id:'N5', type:'budget',   icon:'⚠', title:'موازنة معدلة',        body:'تم تعديل موازنة التسويق من 500,000 إلى 800,000',         ts:new Date(Date.now()-5*3600000), unread:false, lvl:'info'    },
+  { id:'N6', type:'system',   icon:'🏦',title:'تسوية بنكية',          body:'تمت مطابقة 47 حركة بنكية بنجاح',                         ts:new Date(Date.now()-8*3600000), unread:false, lvl:'ok'      }
+];
+
+/* ═══════════════════════════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════════════════════════ */
+function init() {
+  const sel = $('#roleSelect');
+  sel.innerHTML = Object.entries(ROLES).map(([k, v]) =>
+    `<option value="${k}">${v.label} — ${v.name}</option>`
+  ).join('');
+  sel.value = 'cfo';
+  sel.addEventListener('change', updateRolePreview);
+  updateRolePreview();
+
+  S.notifs = NOTIFS_DATA.map(n => ({ ...n }));
+  renderNotifs();
+
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') { e.preventDefault(); openCmd(); }
+    if (e.key === 'Escape') {
+      if ($('#searchOverlay').classList.contains('show')) closeSearch();
+      else if ($('#cmdOverlay').classList.contains('show')) closeCmd();
+      else if (S.modal) closeModal();
+      else if (S.notifsOpen) toggleNotif();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    const btn = $('#mobileMenu');
+    if (btn) btn.style.display = window.innerWidth <= 900 ? 'grid' : 'none';
+  });
+}
+
+function updateRolePreview() {
+  const r = ROLES[$('#roleSelect').value];
+  const c = CLR[r.clr];
+  $('#rolePreview').innerHTML = `
+    <div class="av" style="background:${r.avatar}">${r.initials}</div>
+    <div style="flex:1;min-width:0">
+      <div class="nm">${esc(r.name)}</div>
+      <div class="rl">${esc(r.label)}</div>
+    </div>
+    <span class="clr-chip" style="background:${c.hex}22;color:${c.hex}">
+      <span class="clr-dot" style="background:${c.hex}"></span>${c.label}
+    </span>`;
+}
+
+function handleLogin() {
+  S.roleKey = $('#roleSelect').value;
+  S.company = $('#companySelect').value;
+  const r = ROLES[S.roleKey];
+
+  $('#login').style.display = 'none';
+  $('#app').classList.add('show');
+  $('#topAvatar').style.background = r.avatar;
+  $('#topAvatar').textContent = r.initials;
+  $('#topName').textContent = r.name;
+  $('#topRole').textContent = r.label;
+
+  buildIdCard();
+  buildNav();
+  render();
+  toast(`مرحبًا ${esc(r.name)} — تم تسجيل الدخول بنجاح`, 'ok');
+
+  if (window.innerWidth <= 900) $('#mobileMenu').style.display = 'grid';
+}
+
+function logout() {
+  $('#app').classList.remove('show');
+  $('#login').style.display = 'flex';
+  toast('تم تسجيل الخروج — الجلسة موثقة في سجل التدقيق', 'info');
+}
+
+function toggleTheme() {
+  S.theme = S.theme === 'dark' ? 'light' : 'dark';
+  document.body.classList.toggle('light', S.theme === 'light');
+  $('#themeLbl').textContent = S.theme === 'light' ? 'فاتح' : 'داكن';
+}
+
+function toggleSide() {
+  S.sideOpen = !S.sideOpen;
+  $('#side').classList.toggle('open', S.sideOpen);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   NAV / RENDER
+   ═══════════════════════════════════════════════════════════════════ */
+function buildIdCard() {
+  const r = ROLES[S.roleKey];
+  const c = CLR[r.clr];
+  $('#idcard').innerHTML = `
+    <div class="who">
+      <div class="avatar" style="background:${r.avatar}">${r.initials}</div>
+      <div style="flex:1;min-width:0">
+        <div class="nm">${esc(r.name)}</div>
+        <div class="rl">${esc(r.label)}</div>
+      </div>
+    </div>
+    <span class="clr-chip" style="background:${c.hex}22;color:${c.hex}">
+      <span class="clr-dot" style="background:${c.hex}"></span>${c.label}
+    </span>`;
+}
+
+function buildNav() {
+  const nav = $('#navList');
+  let html = '';
+  let lastSec = '';
+  MODULES.forEach(m => {
+    if (m.sec !== lastSec) { html += `<div class="nav-sec">${esc(m.sec)}</div>`; lastSec = m.sec; }
+    const on = S.view === m.id;
+    const badge = m.badge ? `<span class="badge">${m.badge}</span>` : '';
+    html += `<button class="nav-item${on ? ' on' : ''}" onclick="goto('${m.id}')">
+      <span class="ic">${m.icon}</span>
+      <span>${esc(m.label)}</span>
+      ${badge}
+    </button>`;
+  });
+  nav.innerHTML = html;
+}
+
+function goto(id) {
+  S.view = id;
+  S.sideOpen = false;
+  $('#side').classList.remove('open');
+  render();
+  buildNav();
+}
+
+function render() {
+  const m = MODULES.find(x => x.id === S.view) || MODULES[0];
+  $('#crumb').textContent = m.sec;
+  $('#pageTitle').textContent = m.label;
+  const v = VIEWS[S.view];
+  $('#viewRoot').innerHTML = v ? v.render() : '<div class="view"><div class="notice">الوحدة قيد التطوير</div></div>';
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TOAST & NOTIFICATIONS
+   ═══════════════════════════════════════════════════════════════════ */
+function toast(msg, type = 'info', ms = 4500) {
+  const root = $('#toastRoot');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  const icons = { ok:'✅', info:'ℹ️', warn:'⚠️', danger:'🚨' };
+  t.innerHTML = `<div class="ti">${icons[type] || 'ℹ️'}</div><div class="tm">${msg}</div>`;
+  root.appendChild(t);
+  setTimeout(() => {
+    t.style.transition = 'opacity .3s,transform .3s';
+    t.style.opacity = '0';
+    t.style.transform = 'translateY(10px)';
+    setTimeout(() => t.remove(), 300);
+  }, ms);
+}
+
+function toggleNotif() {
+  S.notifsOpen = !S.notifsOpen;
+  $('#notifPanel').classList.toggle('open', S.notifsOpen);
+  if (S.notifsOpen) renderNotifs();
+}
+
+function filterNotif(t, btn) {
+  S.notifFilter = t;
+  $$('.ntab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderNotifs();
+}
+
+function renderNotifs() {
+  let list = S.notifs;
+  if (S.notifFilter === 'unread') list = list.filter(n => n.unread);
+  else if (S.notifFilter !== 'all') list = list.filter(n => n.type === S.notifFilter);
+
+  const colors = {
+    warning: 'var(--yelSoft)', danger: 'var(--redSoft)',
+    info: 'var(--cyanSoft)', ok: 'var(--grnSoft)'
+  };
+  const dot = $('#notifDot');
+  dot.style.display = S.notifs.some(n => n.unread) ? 'block' : 'none';
+
+  $('#notifList').innerHTML = list.length ? list.map(n => `
+    <div class="notif-item${n.unread ? ' unread' : ''}" onclick="readNotif('${n.id}')">
+      <div class="ni" style="background:${colors[n.lvl] || 'var(--cyanSoft)'}">${n.icon}</div>
+      <div class="nb">
+        <div class="nt">${esc(n.title)}</div>
+        <div class="nd">${esc(n.body)}</div>
+        <div class="ntime">${timeAgo(n.ts)}</div>
+      </div>
+    </div>`).join('') : '<div class="search-empty">لا توجد إشعارات</div>';
+}
+
+function readNotif(id) {
+  const n = S.notifs.find(x => x.id === id);
+  if (n) n.unread = false;
+  renderNotifs();
+}
+
+function markAllRead() {
+  S.notifs.forEach(n => n.unread = false);
+  renderNotifs();
+  toast('تم تعليم جميع الإشعارات كمقروءة', 'ok');
+}
+
+function timeAgo(d) {
+  const diff = Date.now() - new Date(d).getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 60) return `منذ ${m} دقيقة`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `منذ ${h} ساعة`;
+  return `منذ ${Math.floor(h / 24)} يوم`;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SEARCH & COMMAND
+   ═══════════════════════════════════════════════════════════════════ */
+function openSearch() {
+  $('#searchOverlay').classList.add('show');
+  $('#searchInput').value = '';
+  runSearch('');
+  setTimeout(() => $('#searchInput').focus(), 50);
+}
+function closeSearch() { $('#searchOverlay').classList.remove('show'); }
+
+function runSearch(q) {
+  const ql = q.trim().toLowerCase();
+  const items = [];
+  MODULES.forEach(m => {
+    if (!ql || m.label.toLowerCase().includes(ql))
+      items.push({ i: m.icon, t: m.label, d: m.sec, a: () => { closeSearch(); goto(m.id); } });
+  });
+  TRANSACTIONS.forEach(t => {
+    if (!ql || (t.no + t.desc).toLowerCase().includes(ql))
+      items.push({ i: '📋', t: t.no, d: `${t.desc} · ${fmtMoney(t.total)}`, a: () => { closeSearch(); goto('transactions'); openTxn(t.no); } });
+  });
+  VENDORS.forEach(v => {
+    if (!ql || v.name.toLowerCase().includes(ql))
+      items.push({ i: '🏢', t: v.name, d: `VAT: ${v.vat}`, a: () => { closeSearch(); goto('ap'); } });
+  });
+  COA.forEach(a => {
+    if (!ql || (a.code + a.nameAr).toLowerCase().includes(ql))
+      items.push({ i: '📚', t: `${a.code} — ${a.nameAr}`, d: a.nameEn, a: () => { closeSearch(); goto('gl'); } });
+  });
+  window.__searchItems = items.slice(0, 30);
+  if (!window.__searchItems.length) {
+    $('#searchResults').innerHTML = `<div class="search-empty">لا توجد نتائج لـ "${esc(q)}"</div>`;
+    return;
+  }
+  $('#searchResults').innerHTML = window.__searchItems.map((x, i) => `
+    <div class="search-result" onclick="window.__searchItems[${i}].a()">
+      <div class="sr-i">${x.i}</div>
+      <div style="flex:1;min-width:0">
+        <div class="sr-t">${esc(x.t)}</div>
+        <div class="sr-d">${esc(x.d)}</div>
+      </div>
+    </div>`).join('');
+}
+
+const COMMANDS = () => {
+  const cmds = MODULES.map(m => ({ i: m.icon, t: 'الذهاب إلى ' + m.label, a: () => goto(m.id) }));
+  cmds.push(
+    { i: '🌓', t: 'تبديل النمط', a: toggleTheme },
+    { i: '🇸🇦', t: 'فتح تكامل ZATCA', a: () => goto('zatca') },
+    { i: '⏱', t: 'سجل التدقيق', a: () => goto('audit') },
+    { i: '⚙', t: 'الإعدادات', a: () => goto('settings') },
+    { i: '⏻', t: 'تسجيل الخروج', a: logout }
+  );
+  return cmds;
+};
+
+function openCmd() {
+  $('#cmdOverlay').classList.add('show');
+  $('#cmdInput').value = '';
+  runCmd('');
+  setTimeout(() => $('#cmdInput').focus(), 50);
+}
+function closeCmd() { $('#cmdOverlay').classList.remove('show'); }
+
+function runCmd(q) {
+  const ql = q.trim().toLowerCase();
+  const all = COMMANDS();
+  const items = ql ? all.filter(c => c.t.toLowerCase().includes(ql)) : all;
+  S.cmdIdx = 0;
+  window.__cmdItems = items;
+  $('#cmdList').innerHTML = items.length ? items.map((c, i) => `
+    <div class="cmd-item${i === 0 ? ' hl' : ''}" onclick="window.__cmdItems[${i}].a();closeCmd()">
+      <div class="ci-i">${c.i}</div>
+      <div>${esc(c.t)}</div>
+    </div>`).join('') : '<div class="search-empty">لا توجد أوامر</div>';
+}
+function cmdKeydown(e) {
+  const items = window.__cmdItems || [];
+  if (e.key === 'ArrowDown') { e.preventDefault(); S.cmdIdx = Math.min(S.cmdIdx + 1, items.length - 1); hlCmd(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); S.cmdIdx = Math.max(S.cmdIdx - 1, 0); hlCmd(); }
+  else if (e.key === 'Enter') { e.preventDefault(); items[S.cmdIdx]?.a(); closeCmd(); }
+}
+function hlCmd() { $$('.cmd-item').forEach((el, i) => el.classList.toggle('hl', i === S.cmdIdx)); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODAL — FIXED CENTERING
+   ═══════════════════════════════════════════════════════════════════ */
+function openDrawer(title, body, tabs) {
+  const root = $('#modalRoot');
+  root.innerHTML = `
+    <div class="modal-backdrop" onclick="closeModal()"></div>
+    <div class="drawer">
+      <div class="drawer-head">
+        <button class="drawer-close" onclick="closeModal()">✕</button>
+        <div style="padding-inline-end:44px">${title}</div>
+        ${tabs ? `<div class="dtabs">${tabs.map((t, i) => `<button class="dtab${i === 0 ? ' on' : ''}" onclick="switchDrawerTab(this,'${t.id}')">${esc(t.label)}</button>`).join('')}</div>` : ''}
+      </div>
+      <div class="drawer-body">${body}</div>
+    </div>`;
+  S.modal = 'drawer';
+}
+
+function openCenter(title, body, wide) {
+  const root = $('#modalRoot');
+  root.innerHTML = `
+    <div class="modal-backdrop" onclick="closeModal()"></div>
+    <div class="modal-center${wide ? ' wide' : ''}">
+      <div class="mc-head">
+        <h3>${esc(title)}</h3>
+        <button class="icobtn" style="width:34px;height:34px" onclick="closeModal()">✕</button>
+      </div>
+      <div class="mc-body">${body}</div>
+    </div>`;
+  S.modal = 'center';
+}
+
+function closeModal() {
+  $('#modalRoot').innerHTML = '';
+  S.modal = null;
+}
+
+function switchDrawerTab(btn, id) {
+  const tabs = btn.closest('.dtabs');
+  $$('.dtab', tabs).forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const body = btn.closest('.drawer').querySelector('.drawer-body');
+  $$('.dsec', body).forEach(s => s.classList.toggle('on', s.dataset.sec === id));
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   STATUS BADGE HELPER
+   ═══════════════════════════════════════════════════════════════════ */
+function statusBadge(s) {
+  const map = {
+    draft:'<span class="badge-pill b-draft">مسودة</span>',
+    submitted:'<span class="badge-pill b-submitted">مُقدَّم</span>',
+    in_approval:'<span class="badge-pill b-med">قيد الاعتماد</span>',
+    approved:'<span class="badge-pill b-approved">معتمد</span>',
+    posted:'<span class="badge-pill b-posted">مُرحَّل</span>',
+    paid:'<span class="badge-pill b-paid">مدفوع</span>',
+    executed:'<span class="badge-pill b-paid">مُنفَّذ</span>',
+    rejected:'<span class="badge-pill b-rejected">مرفوض</span>',
+    overdue:'<span class="badge-pill b-overdue">متأخر</span>',
+    exception:'<span class="badge-pill b-exception">استثناء</span>',
+    cancelled:'<span class="badge-pill b-cancelled">ملغى</span>',
+    reconciled:'<span class="badge-pill b-reconciled">مطابق</span>',
+    cleared:'<span class="badge-pill b-cleared">معتمد ZATCA</span>',
+    reported:'<span class="badge-pill b-reported">مُبلَّغ</span>',
+    failed:'<span class="badge-pill b-failed">فشل</span>',
+    pending:'<span class="badge-pill b-pending">معلّق</span>'
+  };
+  return map[s] || `<span class="badge-pill">${s}</span>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: DASHBOARD
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.dashboard = {
+  render() {
+    const kpis = [
+      { l:'المركز النقدي',    v:'1,805,000', cur:'SAR', d:'+2.4% من الأسبوع الماضي', cls:'down', ic:'💰', col:'var(--grn)'  },
+      { l:'الإيرادات (شهري)', v:'3,200,000', cur:'SAR', d:'+8.1% من الشهر السابق',  cls:'down', ic:'📈', col:'var(--cyan)' },
+      { l:'المصروفات (شهري)', v:'1,980,000', cur:'SAR', d:'+3.2% من الشهر السابق',  cls:'up',   ic:'📉', col:'var(--org)'  },
+      { l:'صافي الربح',       v:'1,220,000', cur:'SAR', d:'+12.5% YoY',             cls:'down', ic:'💎', col:'var(--amber)'},
+      { l:'الدائنون (AP)',    v:'1,085,000', cur:'SAR', d:'8 فواتير بانتظار الدفع',  cls:'flat', ic:'📥', col:'var(--yel)'  },
+      { l:'المدينون (AR)',    v:'645,000',   cur:'SAR', d:'3 فواتير متأخرة',        cls:'up',   ic:'📤', col:'var(--red)'  }
+    ];
+
+    const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر'];
+    const revenue  = [2800,3100,2650,3400,3200,3800,3500,3900,3600,3200];
+    const expenses = [1800,1950,1720,2100,1980,2200,2050,2300,2120,1980];
+    const maxV = Math.max(...revenue, ...expenses);
+
+    return `
+    <div class="view">
+      <div class="view-sub">
+        نظرة شاملة على الوضع المالي للمجموعة. جميع الأرقام بالريال السعودي وتُحدّث تلقائيًا.
+        <span class="saudi-ribbon" style="margin-inline-start:8px">🇸🇦 SOCPA · ZATCA · VAT 15%</span>
+      </div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:20px">
+        ${kpis.map(k => `
+          <div class="card kpi">
+            <div class="kicon" style="background:${k.col}22;color:${k.col}">${k.ic}</div>
+            <div class="lbl">${esc(k.l)}</div>
+            <div class="val"><span class="cur">${k.cur}</span>${k.v}</div>
+            <div class="delta ${k.cls}">${k.cls === 'up' ? '▲' : k.cls === 'down' ? '▼' : '●'} ${esc(k.d)}</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="grid" style="grid-template-columns:2fr 1fr;gap:16px;margin-bottom:20px">
+        <div class="card">
+          <div class="card-head">
+            <h3><span class="hic">📊</span>الإيرادات مقابل المصروفات — 2026</h3>
+            <div style="display:flex;gap:6px">
+              <button class="btn-sm accent">شهري</button>
+              <button class="btn-sm">ربع سنوي</button>
+              <button class="btn-sm">سنوي</button>
+            </div>
+          </div>
+          <div class="card pad">
+            <div class="chart-bars">
+              ${months.map((m, i) => `
+                <div class="chart-col">
+                  <div class="val">${revenue[i]}K</div>
+                  <div style="display:flex;gap:2px;height:100%;align-items:flex-end;width:100%">
+                    <div class="bar" style="height:${(revenue[i] / maxV) * 140}px;background:linear-gradient(180deg,var(--cyan),#0369a1)"></div>
+                    <div class="bar" style="height:${(expenses[i] / maxV) * 140}px;background:linear-gradient(180deg,var(--org),#c2410c)"></div>
+                  </div>
+                  <div class="lbl">${m.slice(0, 3)}</div>
+                </div>`).join('')}
+            </div>
+            <div style="display:flex;gap:20px;justify-content:center;margin-top:14px;font-size:11.5px">
+              <span style="display:flex;align-items:center;gap:7px">
+                <span style="width:11px;height:11px;background:var(--cyan);border-radius:3px"></span>الإيرادات
+              </span>
+              <span style="display:flex;align-items:center;gap:7px">
+                <span style="width:11px;height:11px;background:var(--org);border-radius:3px"></span>المصروفات
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3><span class="hic">📥</span>توزيع الدائنين حسب الأعمار</h3></div>
+          <div class="card pad">
+            <div class="donut-wrap">
+              <div class="donut">
+                <svg viewBox="0 0 36 36" width="180" height="180">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bg2)" stroke-width="3.5"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--grn)" stroke-width="3.5" stroke-dasharray="42 58" stroke-dashoffset="0"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--yel)" stroke-width="3.5" stroke-dasharray="28 72" stroke-dashoffset="-42"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--org)" stroke-width="3.5" stroke-dasharray="18 82" stroke-dashoffset="-70"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--red)" stroke-width="3.5" stroke-dasharray="12 88" stroke-dashoffset="-88"/>
+                </svg>
+                <div class="donut-center">
+                  <div class="dv">1.08M</div>
+                  <div class="dl">إجمالي AP</div>
+                </div>
+              </div>
+              <div class="donut-legend">
+                <div class="li"><span class="sw" style="background:var(--grn)"></span><span class="ln">0-30 يوم</span><span class="lv">455K</span></div>
+                <div class="li"><span class="sw" style="background:var(--yel)"></span><span class="ln">31-60 يوم</span><span class="lv">304K</span></div>
+                <div class="li"><span class="sw" style="background:var(--org)"></span><span class="ln">61-90 يوم</span><span class="lv">195K</span></div>
+                <div class="li"><span class="sw" style="background:var(--red)"></span><span class="ln">+90 يوم</span><span class="lv">131K</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+        <div class="card">
+          <div class="card-head">
+            <h3><span class="hic">🎯</span>الموازنة مقابل الفعلي</h3>
+            <button class="btn-sm" onclick="goto('budget')">التفاصيل</button>
+          </div>
+          <div class="card pad">
+            ${BUDGETS.slice(0, 5).map(b => {
+              const pct = Math.round((b.actual / b.total) * 100);
+              const col = pct > 90 ? 'var(--red)' : pct > 70 ? 'var(--org)' : pct > 50 ? 'var(--yel)' : 'var(--grn)';
+              return `<div class="hbar-row">
+                <div class="lb">${esc(b.name)}</div>
+                <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;background:${col}"></div></div>
+                <div class="pct">${pct}%</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3><span class="hic">✓</span>الاعتمادات المعلقة</h3>
+            <span class="badge-pill b-med">${APPROVALS.length} بانتظار</span>
+          </div>
+          <div style="max-height:340px;overflow-y:auto">
+            ${APPROVALS.slice(0, 4).map(a => `
+              <div style="padding:13px 18px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;cursor:pointer;transition:.12s" onmouseover="this.style.background='var(--panel2)'" onmouseout="this.style.background='transparent'" onclick="goto('approvals')">
+                <div style="width:36px;height:36px;border-radius:10px;background:${a.urgent ? 'var(--redSoft)' : 'var(--cyanSoft)'};color:${a.urgent ? 'var(--red)' : 'var(--cyan)'};display:grid;place-items:center;font-weight:800;font-size:12px;flex-shrink:0">${a.step}/${a.total}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:12.5px;font-weight:700">${esc(a.no)} · ${esc(a.desc)}</div>
+                  <div style="font-size:10.5px;color:var(--ink3);margin-top:3px">${esc(a.requester)} · منذ ${a.age} · الدور: ${esc(a.role)}</div>
+                </div>
+                <div style="font-family:var(--mono);font-weight:800;font-size:14px;color:var(--amber);direction:ltr">${fmtMoney(a.amount)}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="hic">📋</span>أحدث المعاملات</h3>
+          <button class="btn-sm" onclick="goto('transactions')">عرض الكل ←</button>
+        </div>
+        <div class="t-wrap">
+          <table>
+            <thead><tr>
+              <th>رقم المعاملة</th><th>الوصف</th><th>المورّد/العميل</th>
+              <th class="num">الإجمالي (SAR)</th><th>التاريخ</th><th>الحالة</th>
+            </tr></thead>
+            <tbody>
+              ${TRANSACTIONS.slice(0, 6).map(t => `
+                <tr onclick="openTxn('${t.no}')">
+                  <td><span class="mono" style="font-weight:700;color:var(--amber)">${esc(t.no)}</span></td>
+                  <td>${esc(t.desc)}</td>
+                  <td style="font-size:11.5px;color:var(--ink3)">${esc(t.vendor)}</td>
+                  <td class="cur">${fmtMoney(t.total)}</td>
+                  <td style="font-size:11.5px;color:var(--ink3);font-family:var(--mono);direction:ltr">${t.date}</td>
+                  <td>${statusBadge(t.status)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: ANALYTICS
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.analytics = {
+  render() {
+    const rootCauses = [
+      { l:'أخطاء بشرية', v:34, c:'var(--org)' },
+      { l:'أعطال تقنية', v:28, c:'var(--red)' },
+      { l:'تأخر موردين', v:22, c:'var(--yel)' },
+      { l:'أخطاء بيانات', v:16, c:'var(--cyan)' }
+    ];
+    const total = rootCauses.reduce((s, x) => s + x.v, 0);
+
+    return `
+    <div class="view">
+      <div class="view-sub">تحليلات متقدمة مع إمكانية التعمق من الرقم إلى المعاملة.</div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:20px">
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--grnSoft);color:var(--grn)">📈</div>
+          <div class="lbl">نمو الإيرادات</div>
+          <div class="val" style="color:var(--grn)">+12.5%</div>
+          <div class="delta down">▲ YoY</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--orgSoft);color:var(--org)">📉</div>
+          <div class="lbl">نمو المصروفات</div>
+          <div class="val" style="color:var(--org)">+8.2%</div>
+          <div class="delta up">▲ YoY</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--cyanSoft);color:var(--cyan)">⚡</div>
+          <div class="lbl">كفاءة رأس المال</div>
+          <div class="val" style="color:var(--cyan)">3.4x</div>
+          <div class="delta down">▲ +0.3</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--purSoft);color:var(--pur)">⏱</div>
+          <div class="lbl">متوسط التحصيل</div>
+          <div class="val">38 <span style="font-size:14px;color:var(--ink3)">يوم</span></div>
+          <div class="delta up">▼ +3 أيام</div>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+        <div class="card">
+          <div class="card-head"><h3><span class="hic">📊</span>الانحرافات — الأسباب الجذرية</h3></div>
+          <div class="card pad">
+            ${rootCauses.map(c => `
+              <div class="hbar-row">
+                <div class="lb">${esc(c.l)}</div>
+                <div class="hbar-track"><div class="hbar-fill" style="width:${(c.v / total) * 100}%;background:${c.c}"></div></div>
+                <div class="pct">${c.v}%</div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3><span class="hic">🏭</span>الأداء حسب مركز التكلفة</h3></div>
+          <div class="card pad">
+            ${[
+              { l:'IT-01',    v:88, c:'var(--grn)'   },
+              { l:'FIN-01',   v:76, c:'var(--cyan)'  },
+              { l:'OPS-01',   v:64, c:'var(--yel)'   },
+              { l:'HR-01',    v:71, c:'var(--amber)' },
+              { l:'MKT-01',   v:42, c:'var(--red)'   },
+              { l:'SALES-01', v:82, c:'var(--grn)'   }
+            ].map(x => `
+              <div class="hbar-row">
+                <div class="lb">${esc(x.l)}</div>
+                <div class="hbar-track"><div class="hbar-fill" style="width:${x.v}%;background:${x.c}"></div></div>
+                <div class="pct" style="color:${x.c}">${x.v}%</div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3><span class="hic">🔥</span>الأنماط الحرجة</h3></div>
+        <div class="card pad" style="display:flex;flex-direction:column;gap:12px">
+          <div class="notice danger" style="margin:0">
+            🚨 <b>موازنة التسويق:</b> استهلكت 106% من الرصيد المتاح — تتطلب استثناءً أو إعادة تخصيص.
+          </div>
+          <div class="notice warn" style="margin:0">
+            ⚠️ <b>3 فواتير موردين</b> تتجاوز عمرها 90 يومًا بقيمة إجمالية 131,000 SAR.
+          </div>
+          <div class="notice info" style="margin:0">
+            ℹ️ <b>الاتجاه الإيجابي:</b> متوسط زمن الاعتماد انخفض 24% خلال الربع الحالي.
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: TRANSACTIONS
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.transactions = {
+  render() {
+    const types = ['الكل', 'PR', 'PO', 'AP', 'AR', 'EXP', 'PAY', 'JV'];
+    return `
+    <div class="view">
+      <div class="view-sub">
+        جميع المعاملات المالية موحّدة في نموذج واحد — من الطلب حتى الترحيل.
+        <span class="saudi-ribbon" style="margin-inline-start:8px">🔒 Audit-Ready</span>
+      </div>
+
+      <div class="filter-chips">
+        ${types.map((t, i) => `<button class="chip${i === 0 ? ' on' : ''}" onclick="filterTxnType('${t}',this)">${t}</button>`).join('')}
+        <button class="chip" onclick="filterTxnType('draft',this)">مسودة</button>
+        <button class="chip" onclick="filterTxnType('pending',this)">قيد الاعتماد</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="hic">📋</span>جميع المعاملات <span class="badge-pill b-info" style="margin-inline-start:8px">${TRANSACTIONS.length} معاملة</span></h3>
+          <div class="actions">
+            <button class="btn-sm" onclick="toast('تم تصدير Excel','ok')">⬇ تصدير</button>
+            <button class="btn-sm accent" onclick="openTxnForm()">+ معاملة جديدة</button>
+          </div>
+        </div>
+        <div class="t-wrap">
+          <table id="txnTable">
+            <thead><tr>
+              <th>رقم المعاملة</th><th>النوع</th><th>الوصف</th><th>المورّد / العميل</th>
+              <th class="num">قبل الضريبة</th><th class="num">ض.ق.م 15%</th>
+              <th class="num">الإجمالي</th><th>الحالة</th><th>التاريخ</th>
+            </tr></thead>
+            <tbody>
+              ${TRANSACTIONS.map(t => `
+                <tr onclick="openTxn('${t.no}')" data-type="${t.type}" data-status="${t.status}">
+                  <td><span class="mono" style="font-weight:700;color:var(--amber)">${esc(t.no)}</span></td>
+                  <td><span class="badge-pill b-info">${t.type}</span></td>
+                  <td>${esc(t.desc)}</td>
+                  <td style="font-size:11.5px;color:var(--ink3)">${esc(t.vendor)}</td>
+                  <td class="cur">${fmtMoney(t.amount)}</td>
+                  <td class="cur" style="color:var(--cyan)">${fmtMoney(t.vat)}</td>
+                  <td class="cur" style="font-weight:800;color:var(--amber)">${fmtMoney(t.total)}</td>
+                  <td>${statusBadge(t.status)}</td>
+                  <td style="font-size:11.5px;color:var(--ink3);font-family:var(--mono);direction:ltr">${t.date}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  }
+};
+
+function filterTxnType(t, btn) {
+  $$('.filter-chips .chip').forEach(c => c.classList.remove('on'));
+  btn.classList.add('on');
+  $$('#txnTable tbody tr').forEach(tr => {
+    const show = t === 'الكل' ? true
+      : (t === 'draft' || t === 'pending')
+        ? tr.dataset.status === (t === 'draft' ? 'draft' : 'in_approval')
+        : tr.dataset.type === t;
+    tr.style.display = show ? '' : 'none';
+  });
+}
+
+function openTxn(no) {
+  const t = TRANSACTIONS.find(x => x.no === no);
+  if (!t) return;
+
+  const steps = ['مسودة', 'مُقدَّم', 'التحقق من الموازنة', 'الاعتماد', 'الترحيل', 'الدفع/التحصيل', 'التسوية', 'مكتمل'];
+  const currentStep = { draft:0, submitted:1, in_approval:3, approved:3, posted:4, paid:6, executed:6, overdue:5, exception:2, rejected:2 }[t.status] || 0;
+
+  openDrawer(
+    `<div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <b class="mono" style="font-size:16px;color:var(--amber)">${esc(t.no)}</b>
+        ${statusBadge(t.status)}
+        <span class="badge-pill b-info">${t.type}</span>
+      </div>
+      <div style="font-size:13px;color:var(--ink3);margin-top:6px">${esc(t.desc)}</div>
+    </div>`,
+    `<div class="pipeline">
+      ${steps.map((s, i) => `
+        ${i > 0 ? '<span class="pipe-arrow">◀</span>' : ''}
+        <div class="pipe-step ${i < currentStep ? 'done' : i === currentStep ? 'current' : ''}">
+          ${i < currentStep ? '✓' : i === currentStep ? '●' : '○'} ${esc(s)}
+        </div>`).join('')}
+    </div>
+
+    <div class="dsec on" data-sec="overview">
+      <div class="dlist">
+        <div class="it"><div class="dli">🏢</div><div class="dlc"><div class="dlt">المورّد / الجهة</div><div class="dld">${esc(t.vendor)}</div></div></div>
+        <div class="it"><div class="dli">👤</div><div class="dlc"><div class="dlt">طالب المعاملة</div><div class="dld">${esc(t.requester)} · ${esc(t.dept)}</div></div></div>
+        <div class="it"><div class="dli">📍</div><div class="dlc"><div class="dlt">مركز التكلفة</div><div class="dld">${esc(t.costCenter)}</div></div></div>
+        <div class="it"><div class="dli">📅</div><div class="dlc"><div class="dlt">تاريخ الإنشاء</div><div class="dld">${t.date}</div></div></div>
+      </div>
+
+      <h4 style="font-size:12px;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 12px">المبالغ والضريبة</h4>
+      <table class="journal-table">
+        <tr><td>المبلغ قبل الضريبة</td><td class="num">${fmtMoney(t.amount)}</td></tr>
+        <tr><td>ضريبة القيمة المضافة (15%)</td><td class="num" style="color:var(--cyan)">${fmtMoney(t.vat)}</td></tr>
+        ${t.wht ? `<tr><td>ضريبة الاستقطاع (WHT 5%)</td><td class="num" style="color:var(--org)">-${fmtMoney(t.wht)}</td></tr>` : ''}
+        <tr class="total-row"><td>الإجمالي</td><td class="num" style="color:var(--amber)">${fmtMoney(t.total)} SAR</td></tr>
+      </table>
+
+      <div class="notice saudi" style="margin-top:20px">
+        <b>🇸🇦 متوافق مع SOCPA & ZATCA:</b><br>
+        المبلغ قبل الضريبة: ${fmtMoney(t.amount)} SAR<br>
+        ض.ق.م 15%: ${fmtMoney(t.vat)} SAR<br>
+        الإجمالي: ${fmtMoney(t.total)} SAR
+      </div>
+    </div>
+
+    <div class="dsec" data-sec="workflow">
+      <div class="timeline">
+        <div class="tl-item done"><span class="tl-time">${t.date} 09:15</span><div class="tl-title">إنشاء المعاملة</div><div class="tl-desc">${esc(t.requester)} · طلب شراء أولي</div></div>
+        <div class="tl-item done"><span class="tl-time">${t.date} 10:32</span><div class="tl-title">التحقق من الموازنة</div><div class="tl-desc">متاح: 124,500 SAR · كافٍ ✓</div></div>
+        <div class="tl-item done"><span class="tl-time">${t.date} 11:05</span><div class="tl-title">اعتماد مدير القسم</div><div class="tl-desc">عبدالله الشمري · معتمد</div></div>
+        ${t.status !== 'submitted'
+          ? '<div class="tl-item done"><span class="tl-time">' + t.date + ' 14:20</span><div class="tl-title">اعتماد مدير الحسابات</div><div class="tl-desc">خالد الحربي · معتمد</div></div>'
+          : '<div class="tl-item pending"><span class="tl-time">بانتظار</span><div class="tl-title">اعتماد CFO</div><div class="tl-desc">سارة العمري · قيد المراجعة</div></div>'}
+        ${(t.status === 'posted' || t.status === 'paid')
+          ? '<div class="tl-item done"><span class="tl-time">' + t.date + ' 15:40</span><div class="tl-title">الترحيل إلى دفتر الأستاذ</div><div class="tl-desc">JV-2026-00891 · Debit=Credit ✓</div></div>' : ''}
+      </div>
+    </div>
+
+    <div class="dsec" data-sec="journal">
+      <h4 style="font-size:12px;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px">القيد المحاسبي المتوقع</h4>
+      <table class="journal-table">
+        <thead><tr><th>الحساب</th><th>الوصف</th><th class="num">مدين</th><th class="num">دائن</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">50200</td><td>مصروف / أصل</td><td class="cur">${fmtMoney(t.amount)}</td><td class="cur">—</td></tr>
+          <tr><td class="mono">10500</td><td>ض.ق.م المدخلات</td><td class="cur">${fmtMoney(t.vat)}</td><td class="cur">—</td></tr>
+          <tr><td class="mono">20101</td><td>الدائنون (AP)</td><td class="cur">—</td><td class="cur">${fmtMoney(t.amount + t.vat)}</td></tr>
+        </tbody>
+        <tr class="total-row"><td>الإجمالي</td><td></td><td class="cur" style="color:var(--grn)">${fmtMoney(t.amount + t.vat)}</td><td class="cur" style="color:var(--grn)">${fmtMoney(t.amount + t.vat)}</td></tr>
+      </table>
+      <div class="notice ok">✅ متوازن — Debit = Credit</div>
+    </div>
+
+    <div class="dsec" data-sec="audit">
+      <div class="timeline">
+        ${AUDIT_LOG.filter(a => a.entity === t.no).map(a => `
+          <div class="tl-item done">
+            <span class="tl-time">${a.ts}</span>
+            <div class="tl-title">${esc(a.action)} — ${esc(a.actor)}</div>
+            <div class="tl-desc">${esc(a.desc)} · ${a.before} → ${a.after}</div>
+          </div>`).join('') || '<div style="color:var(--ink3);padding:20px">لا توجد أحداث مسجلة</div>'}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)">
+      ${t.status === 'in_approval' ? `
+        <button class="btn-sm primary" onclick="toast('تم اعتماد ${t.no} ✓','ok');closeModal()">✓ اعتماد</button>
+        <button class="btn-sm danger" onclick="toast('تم رفض ${t.no}','warn');closeModal()">✕ رفض</button>` : ''}
+      <button class="btn-sm" onclick="toast('تم تصدير PDF','info')">⬇ PDF</button>
+      <button class="btn-sm" onclick="toast('تم نسخ رابط المعاملة','info')">🔗 مشاركة</button>
+    </div>`,
+    [
+      { id:'overview', label:'نظرة عامة' },
+      { id:'workflow', label:'مسار الاعتماد' },
+      { id:'journal',  label:'القيد المحاسبي' },
+      { id:'audit',    label:'سجل التدقيق' }
+    ]
+  );
+}
+
+function openTxnForm() {
+  openCenter('معاملة مالية جديدة', `
+    <div class="frow two">
+      <div><label class="flabel">نوع المعاملة <span class="req">*</span></label>
+        <select class="fselect">
+          <option>طلب شراء (PR)</option><option>أمر شراء (PO)</option>
+          <option>فاتورة مورد (AP)</option><option>فاتورة عميل (AR)</option>
+          <option>مطالبة مصروفات</option><option>قيد يومية (JV)</option>
+        </select></div>
+      <div><label class="flabel">الشركة</label>
+        <select class="fselect">
+          <option>شركة أكمي الصناعية</option>
+          <option>أكمي الرياض</option>
+          <option>أكمي جدة</option>
+        </select></div>
+    </div>
+    <div class="frow two">
+      <div><label class="flabel">المورّد / الجهة <span class="req">*</span></label>
+        <select class="fselect">${VENDORS.map(v => `<option>${esc(v.name)}</option>`).join('')}</select></div>
+      <div><label class="flabel">مركز التكلفة <span class="req">*</span></label>
+        <select class="fselect">
+          <option>FIN-01 · الإدارة المالية</option>
+          <option>IT-01 · تقنية المعلومات</option>
+          <option>OPS-01 · العمليات</option>
+          <option>HR-01 · الموارد البشرية</option>
+        </select></div>
+    </div>
+    <div class="frow">
+      <div><label class="flabel">الوصف <span class="req">*</span></label>
+        <input class="finput" placeholder="وصف مختصر للمعاملة"></div>
+    </div>
+    <div class="frow three">
+      <div><label class="flabel">المبلغ قبل الضريبة <span class="req">*</span></label>
+        <input class="finput" type="number" value="45000" oninput="calcVAT(this.value)"></div>
+      <div><label class="flabel">ض.ق.م (15%)</label>
+        <input class="finput" id="vatField" value="6750.00" readonly style="background:var(--panel);color:var(--cyan)"></div>
+      <div><label class="flabel">الإجمالي</label>
+        <input class="finput" id="totalField" value="51750.00" readonly style="background:var(--panel);color:var(--amber);font-weight:800"></div>
+    </div>
+    <div class="frow two">
+      <div><label class="flabel">كود ضريبة الاستقطاع (WHT)</label>
+        <select class="fselect">
+          <option>لا يوجد</option>
+          <option>WHT-5 · خدمات 5%</option>
+          <option>WHT-15 · حقوق ملكية 15%</option>
+        </select></div>
+      <div><label class="flabel">تاريخ الاستحقاق</label>
+        <input class="finput" type="date" value="${fmtDate(new Date(Date.now() + 30 * 86400000))}"></div>
+    </div>
+    <div class="notice saudi" style="margin-top:16px">
+      <b>🇸🇦 التحقق التلقائي:</b> سيتم التحقق من الموازنة، ضريبة القيمة المضافة، ومصفوفة الاعتماد عند التقديم.
+    </div>
+    <div style="display:flex;gap:8px;margin-top:20px">
+      <button class="btn-sm primary" style="flex:1;justify-content:center;padding:12px" onclick="toast('تم حفظ المعاملة كمسودة','ok');closeModal()">💾 حفظ كمسودة</button>
+      <button class="btn-sm" style="padding:12px 18px" onclick="closeModal()">إلغاء</button>
+    </div>
+  `);
+}
+
+function calcVAT(amount) {
+  const n = parseFloat(amount) || 0;
+  const vat = n * 0.15;
+  $('#vatField').value = vat.toFixed(2);
+  $('#totalField').value = (n + vat).toFixed(2);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: BUDGET
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.budget = {
+  render() {
+    return `
+    <div class="view">
+      <div class="view-sub">
+        موازنات قابلة للتحكم عبر الإعدادات — الحدود، الحجز التلقائي، والاستهلاك الفعلي.
+      </div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:20px">
+        <div class="card kpi">
+          <div class="lbl">إجمالي الموازنات</div>
+          <div class="val"><span class="cur">SAR</span>21,000,000</div>
+          <div class="delta flat">● 6 موازنات معتمدة</div>
+        </div>
+        <div class="card kpi">
+          <div class="lbl">الملتزم به</div>
+          <div class="val" style="color:var(--org)"><span class="cur">SAR</span>11,130,000</div>
+          <div class="delta flat">53% من الإجمالي</div>
+        </div>
+        <div class="card kpi">
+          <div class="lbl">الفعلي</div>
+          <div class="val" style="color:var(--red)"><span class="cur">SAR</span>7,140,000</div>
+          <div class="delta up">▲ 34% من الإجمالي</div>
+        </div>
+        <div class="card kpi">
+          <div class="lbl">المتاح</div>
+          <div class="val" style="color:var(--grn)"><span class="cur">SAR</span>2,730,000</div>
+          <div class="delta down">▼ 13% متاح</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="hic">🎯</span>الموازنات المعتمدة</h3>
+          <button class="btn-sm accent" onclick="toast('شاشة إنشاء موازنة جديدة','info')">+ موازنة جديدة</button>
+        </div>
+        <div class="t-wrap">
+          <table>
+            <thead><tr>
+              <th>الكود</th><th>الاسم</th><th>مركز التكلفة</th>
+              <th class="num">الإجمالي</th><th class="num">الملتزم</th>
+              <th class="num">الفعلي</th><th class="num">المتاح</th>
+              <th>الاستهلاك</th><th>الحالة</th>
+            </tr></thead>
+            <tbody>
+              ${BUDGETS.map(b => {
+                const used = b.committed + b.actual;
+                const avail = b.total - used;
+                const pct = Math.round((used / b.total) * 100);
+                const col = pct > 90 ? 'var(--red)' : pct > 70 ? 'var(--org)' : pct > 50 ? 'var(--yel)' : 'var(--grn)';
+                return `<tr onclick="openBudget('${b.code}')">
+                  <td><span class="mono" style="font-weight:700;color:var(--amber)">${esc(b.code)}</span></td>
+                  <td>${esc(b.name)}</td>
+                  <td><span class="mono" style="font-size:11px;color:var(--ink3)">${esc(b.cc)}</span></td>
+                  <td class="cur">${fmtMoney(b.total)}</td>
+                  <td class="cur" style="color:var(--org)">${fmtMoney(b.committed)}</td>
+                  <td class="cur" style="color:var(--red)">${fmtMoney(b.actual)}</td>
+                  <td class="cur" style="color:var(--grn);font-weight:700">${fmtMoney(avail)}</td>
+                  <td style="min-width:120px">
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <div class="hbar-track" style="flex:1"><div class="hbar-fill" style="width:${pct}%;background:${col}"></div></div>
+                      <span class="mono" style="font-size:11px;width:36px;text-align:end">${pct}%</span>
+                    </div>
+                  </td>
+                  <td>${b.status === 'approved'
+                    ? '<span class="badge-pill b-approved">معتمد</span>'
+                    : '<span class="badge-pill b-review">معدّل</span>'}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="notice info" style="margin-top:18px">
+        ⚙️ <b>قابل للتهيئة:</b> قواعد التحكم في الموازنة (Block / Warn / Approve) تُدار من
+        <a href="javascript:goto('settings')" style="color:var(--cyan);text-decoration:underline">الإعدادات → قواعد الموازنة</a>.
+      </div>
+    </div>`;
+  }
+};
+
+function openBudget(code) {
+  const b = BUDGETS.find(x => x.code === code);
+  if (!b) return;
+  const used = b.committed + b.actual;
+  const avail = b.total - used;
+  const pct = Math.round((used / b.total) * 100);
+
+  openDrawer(
+    `<div>
+      <b class="mono" style="font-size:16px;color:var(--amber)">${esc(b.code)}</b>
+      <div style="font-size:13px;color:var(--ink3);margin-top:4px">${esc(b.name)}</div>
+    </div>`,
+    `<div class="dsec on" data-sec="summary">
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+        <div class="card pad">
+          <div class="lbl" style="font-size:10px;color:var(--ink3);text-transform:uppercase;font-weight:700">الإجمالي</div>
+          <div class="mono" style="font-size:20px;font-weight:800;margin-top:6px;direction:ltr">${fmtMoney(b.total)} SAR</div>
+        </div>
+        <div class="card pad">
+          <div class="lbl" style="font-size:10px;color:var(--ink3);text-transform:uppercase;font-weight:700">المتاح</div>
+          <div class="mono" style="font-size:20px;font-weight:800;margin-top:6px;direction:ltr;color:var(--grn)">${fmtMoney(avail)} SAR</div>
+        </div>
+      </div>
+      <div style="margin:20px 0">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px">
+          <span style="color:var(--ink3)">الاستهلاك</span>
+          <span style="font-weight:800;font-family:var(--mono);direction:ltr">${pct}%</span>
+        </div>
+        <div class="hbar-track" style="height:14px">
+          <div class="hbar-fill" style="width:${pct}%;background:${pct > 90 ? 'var(--red)' : pct > 70 ? 'var(--org)' : 'var(--amber)'}"></div>
+        </div>
+      </div>
+      <table class="journal-table">
+        <tr><td>الملتزم به (PR/PO)</td><td class="num" style="color:var(--org)">${fmtMoney(b.committed)}</td></tr>
+        <tr><td>الفعلي (فواتير مرحلة)</td><td class="num" style="color:var(--red)">${fmtMoney(b.actual)}</td></tr>
+        <tr class="total-row"><td>المتاح للصرف</td><td class="num" style="color:var(--grn)">${fmtMoney(avail)}</td></tr>
+      </table>
+    </div>
+
+    <div class="dsec" data-sec="rules">
+      <h4 style="font-size:12px;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px">قواعد التحكم الحالية</h4>
+      <div class="matrix-editor">
+<pre><span class="key">controlMode</span>: <span class="str">"SOFT_BLOCK"</span>
+<span class="key">checkTiming</span>: <span class="str">"BEFORE_APPROVAL"</span>
+<span class="key">reserveOn</span>: [<span class="str">"PURCHASE_REQUEST"</span>, <span class="str">"PURCHASE_ORDER"</span>]
+<span class="key">consumeOn</span>: [<span class="str">"VENDOR_INVOICE"</span>]
+<span class="key">releaseOn</span>: [<span class="str">"CANCELLED"</span>, <span class="str">"REJECTED"</span>]
+<span class="key">missingBudgetAction</span>: <span class="str">"BLOCK"</span>
+<span class="key">allowExceptionRequest</span>: <span class="bool">true</span></pre>
+      </div>
+      <button class="btn-sm accent" style="margin-top:14px" onclick="closeModal();goto('settings')">⚙ تعديل من الإعدادات</button>
+    </div>`,
+    [
+      { id:'summary', label:'الملخص' },
+      { id:'rules',   label:'قواعد التحكم' }
+    ]
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: AP
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.ap = {
+  render() {
+    const aps = TRANSACTIONS.filter(t => t.type === 'AP');
+    const totalAP = aps.reduce((s, x) => s + x.total, 0);
+    return `
+    <div class="view">
+      <div class="view-sub">إدارة كاملة للدائنين — من استلام الفاتورة حتى الدفع والتسوية البنكية.</div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:20px">
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--yelSoft);color:var(--yel)">📥</div>
+          <div class="lbl">رصيد الدائنين</div>
+          <div class="val" style="color:var(--amber)"><span class="cur">SAR</span>${fmtMoney(totalAP)}</div>
+          <div class="delta flat">● ${aps.length} فاتورة</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--redSoft);color:var(--red)">⏰</div>
+          <div class="lbl">متأخرة السداد</div>
+          <div class="val" style="color:var(--red)">0</div>
+          <div class="delta down">▼ 0% من الإجمالي</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--orgSoft);color:var(--org)">⏳</div>
+          <div class="lbl">قيد الاعتماد</div>
+          <div class="val" style="color:var(--org)">1</div>
+          <div class="delta flat">● بانتظار مدير الحسابات</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--grnSoft);color:var(--grn)">✓</div>
+          <div class="lbl">مدفوعة هذا الشهر</div>
+          <div class="val" style="color:var(--grn)"><span class="cur">SAR</span>320,250</div>
+          <div class="delta down">▲ 8% من الشهر الماضي</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="hic">📥</span>فواتير الموردين</h3>
+          <div class="actions">
+            <button class="btn-sm" onclick="toast('جارٍ استيراد كشف البنك','info')">🏦 كشف بنكي</button>
+            <button class="btn-sm" onclick="toast('رفع فاتورة PDF — OCR جاهز','info')">📄 رفع فاتورة (OCR)</button>
+            <button class="btn-sm accent" onclick="openAPForm()">+ فاتورة جديدة</button>
+          </div>
+        </div>
+        <div class="t-wrap">
+          <table>
+            <thead><tr>
+              <th>رقم الفاتورة</th><th>المورّد</th><th>الوصف</th>
+              <th class="num">قبل الضريبة</th><th class="num">ض.ق.م</th><th class="num">WHT</th>
+              <th class="num">الإجمالي</th><th>الاستحقاق</th><th>الحالة</th>
+            </tr></thead>
+            <tbody>
+              ${aps.map(t => `
+                <tr onclick="openTxn('${t.no}')">
+                  <td><span class="mono" style="font-weight:700;color:var(--amber)">${esc(t.no)}</span></td>
+                  <td style="font-size:12px">${esc(t.vendor)}</td>
+                  <td style="font-size:11.5px;color:var(--ink3)">${esc(t.desc)}</td>
+                  <td class="cur">${fmtMoney(t.amount)}</td>
+                  <td class="cur" style="color:var(--cyan)">${fmtMoney(t.vat)}</td>
+                  <td class="cur" style="color:var(--org)">${t.wht ? fmtMoney(t.wht) : '—'}</td>
+                  <td class="cur" style="font-weight:800;color:var(--amber)">${fmtMoney(t.total)}</td>
+                  <td style="font-size:11px;color:var(--ink3);font-family:var(--mono);direction:ltr">${t.date}</td>
+                  <td>${statusBadge(t.status)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px;margin-top:20px">
+        <div class="card">
+          <div class="card-head"><h3><span class="hic">🏢</span>أعلى الموردين</h3></div>
+          <div class="card pad">
+            ${VENDORS.filter(v => v.balance > 0).sort((a, b) => b.balance - a.balance).map(v => `
+              <div class="hbar-row">
+                <div class="lb">${esc(v.name)}</div>
+                <div class="hbar-track"><div class="hbar-fill" style="width:${(v.balance / 245000) * 100}%;background:var(--amber)"></div></div>
+                <div class="pct">${fmtMoney(v.balance)}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3><span class="hic">📊</span>تقادم الفواتير</h3></div>
+          <div class="card pad">
+            <table style="width:100%;font-size:12px">
+              <thead><tr>
+                <th style="padding:8px 4px;font-size:10px;text-align:start">الفترة</th>
+                <th style="padding:8px 4px;font-size:10px;text-align:end">المبلغ</th>
+                <th style="padding:8px 4px;font-size:10px;text-align:end">%</th>
+              </tr></thead>
+              <tbody>
+                <tr><td style="padding:9px 4px;color:var(--grn)">0-30 يوم</td><td class="num">455,000</td><td class="num">42%</td></tr>
+                <tr><td style="padding:9px 4px;color:var(--yel)">31-60 يوم</td><td class="num">304,000</td><td class="num">28%</td></tr>
+                <tr><td style="padding:9px 4px;color:var(--org)">61-90 يوم</td><td class="num">195,000</td><td class="num">18%</td></tr>
+                <tr><td style="padding:9px 4px;color:var(--red)">+90 يوم</td><td class="num">131,000</td><td class="num">12%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+};
+
+function openAPForm() {
+  openCenter('تسجيل فاتورة مورد جديدة', `
+    <div class="frow two">
+      <div><label class="flabel">المورّد <span class="req">*</span></label>
+        <select class="fselect">${VENDORS.map(v => `<option>${esc(v.name)}</option>`).join('')}</select></div>
+      <div><label class="flabel">الرقم الضريبي للمورد</label>
+        <input class="finput" value="300111222333444" readonly style="background:var(--panel)"></div>
+    </div>
+    <div class="frow two">
+      <div><label class="flabel">رقم فاتورة المورد <span class="req">*</span></label>
+        <input class="finput" placeholder="INV-2026-XXXX"></div>
+      <div><label class="flabel">تاريخ الفاتورة <span class="req">*</span></label>
+        <input class="finput" type="date" value="${fmtDate(new Date())}"></div>
+    </div>
+    <div class="frow">
+      <div><label class="flabel">الوصف <span class="req">*</span></label>
+        <input class="finput" placeholder="وصف الخدمة أو البضاعة"></div>
+    </div>
+    <div class="frow three">
+      <div><label class="flabel">المبلغ <span class="req">*</span></label>
+        <input class="finput" type="number" value="45000" oninput="calcVAT(this.value);calcWHT(this.value)"></div>
+      <div><label class="flabel">ض.ق.م 15%</label>
+        <input class="finput" id="vatField" value="6750.00" readonly style="background:var(--panel);color:var(--cyan)"></div>
+      <div><label class="flabel">WHT 5%</label>
+        <input class="finput" id="whtField" value="2250.00" readonly style="background:var(--panel);color:var(--org)"></div>
+    </div>
+    <div class="frow two">
+      <div><label class="flabel">الإجمالي بعد WHT</label>
+        <input class="finput" id="totalField" value="49500.00" readonly style="background:var(--panel);color:var(--amber);font-weight:800"></div>
+      <div><label class="flabel">مركز التكلفة</label>
+        <select class="fselect">
+          <option>FIN-01</option>
+          <option>IT-01</option>
+          <option>OPS-01</option>
+        </select></div>
+    </div>
+    <div class="notice saudi" style="margin-top:14px">
+      <b>🇸🇦 ZATCA:</b> سيتم التحقق من الرقم الضريبي للمورد تلقائيًا قبل الترحيل.
+    </div>
+    <div style="display:flex;gap:8px;margin-top:20px">
+      <button class="btn-sm primary" style="flex:1;justify-content:center;padding:12px" onclick="toast('تم حفظ الفاتورة كمسودة ✓','ok');closeModal()">💾 حفظ كمسودة</button>
+      <button class="btn-sm accent" style="flex:1;justify-content:center;padding:12px" onclick="toast('تم تقديم الفاتورة للاعتماد ✓','ok');closeModal()">📤 تقديم للاعتماد</button>
+    </div>
+  `);
+}
+
+function calcWHT(amount) {
+  const n = parseFloat(amount) || 0;
+  const wht = n * 0.05;
+  $('#whtField').value = wht.toFixed(2);
+  const total = n + (n * 0.15) - wht;
+  $('#totalField').value = total.toFixed(2);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: AR
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.ar = {
+  render() {
+    const ars = TRANSACTIONS.filter(t => t.type === 'AR');
+    return `
+    <div class="view">
+      <div class="view-sub">إدارة المدينين مع تتبع الأعمار، حدود الائتمان، والتحصيل.</div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:20px">
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--cyanSoft);color:var(--cyan)">📤</div>
+          <div class="lbl">رصيد المدينين</div>
+          <div class="val" style="color:var(--cyan)"><span class="cur">SAR</span>724,500</div>
+          <div class="delta flat">● ${ars.length} فاتورة</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--redSoft);color:var(--red)">⏰</div>
+          <div class="lbl">متأخرة التحصيل</div>
+          <div class="val" style="color:var(--red)"><span class="cur">SAR</span>207,000</div>
+          <div class="delta up">▲ 28% من الإجمالي</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--grnSoft);color:var(--grn)">💰</div>
+          <div class="lbl">محصّل هذا الشهر</div>
+          <div class="val" style="color:var(--grn)"><span class="cur">SAR</span>517,500</div>
+          <div class="delta down">▲ 15% YoY</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--orgSoft);color:var(--org)">📈</div>
+          <div class="lbl">متوسط التحصيل</div>
+          <div class="val">38 <span style="font-size:14px;color:var(--ink3)">يوم</span></div>
+          <div class="delta flat">● الهدف: 30 يومًا</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="hic">📤</span>فواتير العملاء</h3>
+          <div class="actions">
+            <button class="btn-sm" onclick="toast('تم إرسال إشعار تحصيل','info')">📧 إشعارات تحصيل</button>
+            <button class="btn-sm accent" onclick="toast('شاشة فاتورة جديدة','info')">+ فاتورة عميل</button>
+          </div>
+        </div>
+        <div class="t-wrap">
+          <table>
+            <thead><tr>
+              <th>رقم الفاتورة</th><th>العميل</th><th>الوصف</th>
+              <th class="num">قبل الضريبة</th><th class="num">ض.ق.م</th>
+              <th class="num">الإجمالي</th><th>الاستحقاق</th><th>الحالة</th>
+            </tr></thead>
+            <tbody>
+              ${ars.map(t => `
+                <tr onclick="openTxn('${t.no}')">
+                  <td><span class="mono" style="font-weight:700;color:var(--cyan)">${esc(t.no)}</span></td>
+                  <td style="font-size:12px">${esc(t.vendor)}</td>
+                  <td style="font-size:11.5px;color:var(--ink3)">${esc(t.desc)}</td>
+                  <td class="cur">${fmtMoney(t.amount)}</td>
+                  <td class="cur" style="color:var(--cyan)">${fmtMoney(t.vat)}</td>
+                  <td class="cur" style="font-weight:800;color:var(--cyan)">${fmtMoney(t.total)}</td>
+                  <td style="font-size:11px;color:var(--ink3);font-family:var(--mono);direction:ltr">${t.date}</td>
+                  <td>${statusBadge(t.status)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-head"><h3><span class="hic">📊</span>تقادم المدينين</h3></div>
+        <div class="card pad">
+          <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:12px">
+            ${[
+              { l:'0-30 يوم',  v:'517,500', p:71, c:'var(--grn)' },
+              { l:'31-60 يوم', v:'—',       p:0,  c:'var(--yel)' },
+              { l:'61-90 يوم', v:'—',       p:0,  c:'var(--org)' },
+              { l:'+90 يوم',   v:'207,000', p:29, c:'var(--red)' }
+            ].map(x => `
+              <div class="card pad">
+                <div style="font-size:10px;color:var(--ink3);text-transform:uppercase;font-weight:700">${x.l}</div>
+                <div class="mono" style="font-size:19px;font-weight:800;margin-top:8px;color:${x.c};direction:ltr">${x.v}</div>
+                <div class="hbar-track" style="margin-top:10px"><div class="hbar-fill" style="width:${x.p}%;background:${x.c}"></div></div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: EXPENSES
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.expenses = {
+  render() {
+    return `
+    <div class="view">
+      <div class="view-sub">مطالبات مصروفات الموظفين مع التحقق من السياسات والموازنة.</div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:20px">
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--purSoft);color:var(--pur)">💳</div>
+          <div class="lbl">إجمالي المصروفات</div>
+          <div class="val" style="color:var(--pur)"><span class="cur">SAR</span>42,350</div>
+          <div class="delta flat">● 5 مطالبات نشطة</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--yelSoft);color:var(--yel)">⏳</div>
+          <div class="lbl">قيد الاعتماد</div>
+          <div class="val" style="color:var(--yel)">3</div>
+          <div class="delta flat">● بانتظار مدير القسم</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--grnSoft);color:var(--grn)">✓</div>
+          <div class="lbl">تم التعويض</div>
+          <div class="val" style="color:var(--grn)">2</div>
+          <div class="delta flat">● خلال آخر 7 أيام</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--cyanSoft);color:var(--cyan)">💰</div>
+          <div class="lbl">متوسط المطالبة</div>
+          <div class="val">8,470 <span style="font-size:14px;color:var(--ink3)">SAR</span></div>
+          <div class="delta flat">● 15 مطالبة</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="hic">💳</span>مطالبات المصروفات</h3>
+          <div class="actions">
+            <button class="btn-sm" onclick="toast('قائمة النثريات','info')">💵 صندوق النثريات</button>
+            <button class="btn-sm accent" onclick="toast('مطالبة جديدة','info')">+ مطالبة جديدة</button>
+          </div>
+        </div>
+        <div class="t-wrap">
+          <table>
+            <thead><tr>
+              <th>رقم المطالبة</th><th>الموظف</th><th>الفئة</th>
+              <th class="num">المبلغ</th><th>القسم</th><th>الحالة</th><th>التاريخ</th>
+            </tr></thead>
+            <tbody>
+              ${[
+                { no:'EXP-2026-00342', emp:'ريم السالم',      cat:'🏨 إقامة',   amt:12500, dept:'IT',    st:'approved',    date:'2026-09-27' },
+                { no:'EXP-2026-00343', emp:'ماجد العتيبي',    cat:'✈️ سفر',     amt:8700,  dept:'OPS',   st:'in_approval', date:'2026-09-28' },
+                { no:'EXP-2026-00344', emp:'عبدالله الشمري',  cat:'🍽️ وجبات',   amt:1800,  dept:'FIN',   st:'paid',        date:'2026-09-26' },
+                { no:'EXP-2026-00345', emp:'ماجد العتيبي',    cat:'🎫 مؤتمر',   amt:18700, dept:'OPS',   st:'in_approval', date:'2026-10-01' },
+                { no:'EXP-2026-00346', emp:'هند الزهراني',    cat:'🚗 نقل',     amt:650,   dept:'SALES', st:'draft',       date:'2026-10-02' }
+              ].map(e => `
+                <tr onclick="toast('عرض تفاصيل ${e.no}','info')">
+                  <td><span class="mono" style="font-weight:700;color:var(--pur)">${esc(e.no)}</span></td>
+                  <td>${esc(e.emp)}</td>
+                  <td>${esc(e.cat)}</td>
+                  <td class="cur" style="font-weight:700">${fmtMoney(e.amt)}</td>
+                  <td><span class="badge-pill b-info">${esc(e.dept)}</span></td>
+                  <td>${statusBadge(e.st)}</td>
+                  <td style="font-size:11px;color:var(--ink3);font-family:var(--mono);direction:ltr">${e.date}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: CASH
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.cash = {
+  render() {
+    return `
+    <div class="view">
+      <div class="view-sub">المركز النقدي متعدد العملات مع تدفق نقدي متوقع.</div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:20px">
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--grnSoft);color:var(--grn)">💰</div>
+          <div class="lbl">الرصيد النقدي SAR</div>
+          <div class="val" style="color:var(--grn)"><span class="cur">SAR</span>1,805,000</div>
+          <div class="delta down">▲ 2.4%</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--cyanSoft);color:var(--cyan)">💵</div>
+          <div class="lbl">بالدولار</div>
+          <div class="val" style="color:var(--cyan)"><span class="cur">USD</span>48,320</div>
+          <div class="delta flat">● 181,200 SAR</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--purSoft);color:var(--pur)">💶</div>
+          <div class="lbl">باليورو</div>
+          <div class="val" style="color:var(--pur)"><span class="cur">EUR</span>12,450</div>
+          <div class="delta flat">● 50,400 SAR</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--yelSoft);color:var(--yel)">📊</div>
+          <div class="lbl">إجمالي ما يعادل</div>
+          <div class="val" style="color:var(--amber)"><span class="cur">SAR</span>2,036,600</div>
+          <div class="delta down">▲ 3.1%</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3><span class="hic">💰</span>حسابات النقدية والبنوك</h3></div>
+        <div class="t-wrap">
+          <table>
+            <thead><tr>
+              <th>الحساب</th><th>البنك / الجهة</th><th>العملة</th>
+              <th class="num">الرصيد الأصلي</th><th class="num">ما يعادل SAR</th><th>آخر حركة</th>
+            </tr></thead>
+            <tbody>
+              <tr onclick="toast('كشف الحساب','info')">
+                <td><b class="mono">10101</b> · الصندوق الرئيسي</td><td>—</td>
+                <td><span class="badge-pill b-info">SAR</span></td>
+                <td class="cur">85,000</td><td class="cur" style="font-weight:700">85,000</td>
+                <td style="font-size:11px;color:var(--ink3);font-family:var(--mono);direction:ltr">2026-10-03</td>
+              </tr>
+              <tr onclick="toast('كشف الحساب','info')">
+                <td><b class="mono">10102-001</b> · البنك الأهلي</td><td>البنك الأهلي السعودي</td>
+                <td><span class="badge-pill b-info">SAR</span></td>
+                <td class="cur">1,245,000</td><td class="cur" style="font-weight:700">1,245,000</td>
+                <td style="font-size:11px;color:var(--ink3);font-family:var(--mono);direction:ltr">2026-10-03</td>
+              </tr>
+              <tr onclick="toast('كشف الحساب','info')">
+                <td><b class="mono">10102-002</b> · مصرف الراجحي</td><td>مصرف الراجحي</td>
+                <td><span class="badge-pill b-info">SAR</span></td>
+                <td class="cur">475,000</td><td class="cur" style="font-weight:700">475,000</td>
+                <td style="font-size:11px;color:var(--ink3);font-family:var(--mono);direction:ltr">2026-10-03</td>
+              </tr>
+              <tr onclick="toast('كشف الحساب','info')">
+                <td><b class="mono">10102-003</b> · HSBC</td><td>HSBC Saudi Arabia</td>
+                <td><span class="badge-pill b-vat">USD</span></td>
+                <td class="cur">48,320</td><td class="cur" style="font-weight:700">181,200</td>
+                <td style="font-size:11px;color:var(--ink3);font-family:var(--mono);direction:ltr">2026-10-02</td>
+              </tr>
+              <tr onclick="toast('كشف الحساب','info')">
+                <td><b class="mono">10102-004</b> · Deutsche Bank</td><td>Deutsche Bank AG</td>
+                <td><span class="badge-pill b-gov">EUR</span></td>
+                <td class="cur">12,450</td><td class="cur" style="font-weight:700">50,400</td>
+                <td style="font-size:11px;color:var(--ink3);font-family:var(--mono);direction:ltr">2026-10-01</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-head"><h3><span class="hic">📈</span>التدفق النقدي المتوقع — 90 يوم</h3></div>
+        <div class="card pad">
+          <div class="chart-bars">
+            ${[
+              { m:'أكتوبر', in: 3200000, out: 2200000 },
+              { m:'نوفمبر', in: 2850000, out: 1980000 },
+              { m:'ديسمبر', in: 4100000, out: 3100000 }
+            ].map(x => {
+              const max = 4500000;
+              const net = x.in - x.out;
+              return `<div class="chart-col" style="gap:10px">
+                <div class="val" style="color:var(--grn)">+${(net / 1000).toFixed(0)}K</div>
+                <div style="display:flex;gap:4px;width:100%;align-items:flex-end;height:160px">
+                  <div class="bar" style="flex:1;height:${(x.in / max) * 160}px;background:linear-gradient(180deg,var(--grn),#047857)" title="داخل: ${fmtMoney(x.in)}"></div>
+                  <div class="bar" style="flex:1;height:${(x.out / max) * 160}px;background:linear-gradient(180deg,var(--red),#991b1b)" title="خارج: ${fmtMoney(x.out)}"></div>
+                </div>
+                <div class="lbl" style="font-size:12px">${x.m}</div>
+              </div>`;
+            }).join('')}
+          </div>
+          <div style="display:flex;gap:20px;justify-content:center;margin-top:16px;font-size:12px">
+            <span style="display:flex;align-items:center;gap:7px"><span style="width:11px;height:11px;background:var(--grn);border-radius:3px"></span>داخل</span>
+            <span style="display:flex;align-items:center;gap:7px"><span style="width:11px;height:11px;background:var(--red);border-radius:3px"></span>خارج</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: BANKING
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.banking = {
+  render() {
+    return `
+    <div class="view">
+      <div class="view-sub">حسابات البنوك، كشوف الحساب، والتسوية التلقائية.</div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:20px">
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--cyanSoft);color:var(--cyan)">🏦</div>
+          <div class="lbl">حسابات نشطة</div>
+          <div class="val">4</div>
+          <div class="delta flat">● 3 بنوك سعودية + دولي</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--yelSoft);color:var(--yel)">📄</div>
+          <div class="lbl">كشوف مستوردة</div>
+          <div class="val">6</div>
+          <div class="delta flat">● هذا الشهر</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--grnSoft);color:var(--grn)">✓</div>
+          <div class="lbl">حركات مطابقة</div>
+          <div class="val" style="color:var(--grn)">189</div>
+          <div class="delta down">▲ 94% آليًا</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--orgSoft);color:var(--org)">⚠</div>
+          <div class="lbl">بانتظار المطابقة</div>
+          <div class="val" style="color:var(--org)">12</div>
+          <div class="delta flat">● تحتاج مراجعة يدوية</div>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:2fr 1fr;gap:16px">
+        <div class="card">
+          <div class="card-head">
+            <h3><span class="hic">🏦</span>حسابات البنوك</h3>
+            <button class="btn-sm accent" onclick="toast('استيراد كشف: MT940 / CAMT.053 / CSV','info')">📄 استيراد كشف</button>
+          </div>
+          <div>
+            ${[
+              { name:'البنك الأهلي السعودي', iban:'SA03 8000 0000 1234 5678 9012', cur:'SAR', bal:1245000, status:'reconciled' },
+              { name:'مصرف الراجحي',        iban:'SA41 8000 0000 9876 5432 1098', cur:'SAR', bal:475000,  status:'reconciled' },
+              { name:'HSBC Saudi Arabia',   iban:'SA06 4500 0000 1122 3344 5566', cur:'USD', bal:48320,   status:'pending'    },
+              { name:'Deutsche Bank AG',    iban:'DE89 3704 0044 0532 0130 00',   cur:'EUR', bal:12450,   status:'pending'    }
+            ].map(b => `
+              <div style="padding:15px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;cursor:pointer" onclick="toast('فتح كشف ${b.name}','info')">
+                <div style="width:42px;height:42px;border-radius:10px;background:var(--cyanSoft);color:var(--cyan);display:grid;place-items:center;font-size:20px">🏦</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:13px;font-weight:700">${esc(b.name)}</div>
+                  <div style="font-size:11px;color:var(--ink3);font-family:var(--mono);direction:ltr;margin-top:3px">${b.iban}</div>
+                </div>
+                <div style="text-align:end">
+                  <div class="mono" style="font-weight:800;color:var(--amber);direction:ltr">${b.cur} ${b.bal.toLocaleString()}</div>
+                  <div style="margin-top:4px">
+                    ${b.status === 'reconciled'
+                      ? '<span class="badge-pill b-ok">مطابق ✓</span>'
+                      : '<span class="badge-pill b-med">بانتظار</span>'}
+                  </div>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3><span class="hic">📊</span>حالة التسوية</h3></div>
+          <div class="card pad">
+            <div class="donut-wrap" style="flex-direction:column">
+              <div class="donut" style="width:150px;height:150px">
+                <svg viewBox="0 0 36 36" width="150" height="150">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bg2)" stroke-width="4"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--grn)" stroke-width="4" stroke-dasharray="94 6" stroke-dashoffset="0" stroke-linecap="round"/>
+                </svg>
+                <div class="donut-center">
+                  <div class="dv" style="font-size:22px;color:var(--grn)">94%</div>
+                  <div class="dl">مطابق</div>
+                </div>
+              </div>
+              <div style="width:100%;margin-top:14px">
+                <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:12px"><span>مطابقة آلية</span><span class="mono" style="font-weight:700">189</span></div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:12px"><span>مطابقة يدوية</span><span class="mono" style="font-weight:700">12</span></div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:12px;border-top:1px solid var(--line);margin-top:4px;padding-top:12px"><span>غير مطابق</span><span class="mono" style="font-weight:700;color:var(--red)">3</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: GL
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.gl = {
+  render() {
+    return `
+    <div class="view">
+      <div class="view-sub">دفتر الأستاذ العام مع دليل حسابات هرمي متوافق مع SOCPA.</div>
+
+      <div class="filter-chips">
+        <button class="chip on">دليل الحسابات</button>
+        <button class="chip">ميزان المراجعة</button>
+        <button class="chip">دفتر اليومية</button>
+        <button class="chip">الأرصدة الافتتاحية</button>
+      </div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:20px">
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--cyanSoft);color:var(--cyan)">📚</div>
+          <div class="lbl">عدد الحسابات</div>
+          <div class="val">${COA.length}</div>
+          <div class="delta flat">● 5 مستويات هرمية</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--grnSoft);color:var(--grn)">✓</div>
+          <div class="lbl">قيود مُرحَّلة</div>
+          <div class="val" style="color:var(--grn)">891</div>
+          <div class="delta flat">● هذا الشهر</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--yelSoft);color:var(--yel)">📝</div>
+          <div class="lbl">مسودات</div>
+          <div class="val" style="color:var(--yel)">3</div>
+          <div class="delta flat">● لم تُرحَّل بعد</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--grnSoft);color:var(--grn)">⚖</div>
+          <div class="lbl">توازن</div>
+          <div class="val" style="color:var(--grn)">✓</div>
+          <div class="delta flat">● Debit = Credit</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="hic">📚</span>دليل الحسابات — SOCPA / IFRS</h3>
+          <button class="btn-sm accent" onclick="toast('قيد يومية جديد','info')">+ قيد يومية</button>
+        </div>
+        <div class="t-wrap">
+          <table>
+            <thead><tr>
+              <th>كود الحساب</th><th>الاسم (عربي)</th><th>Name (English)</th>
+              <th>النوع</th><th class="num">الرصيد</th><th>المستوى</th>
+            </tr></thead>
+            <tbody>
+              ${COA.map(a => {
+                const typeCls = { ASSET:'b-info', LIABILITY:'b-med', EQUITY:'b-gov', REVENUE:'b-ok', EXPENSE:'b-high' }[a.type];
+                const indent = 'padding-inline-start:' + (18 + a.level * 14) + 'px';
+                return `<tr onclick="toast('فتح حساب ${a.code}','info')">
+                  <td><span class="mono" style="font-weight:700;color:var(--amber)">${a.code}</span></td>
+                  <td style="${indent};font-weight:${a.level <= 2 ? '700' : '400'};font-size:${a.level <= 2 ? '13px' : '12.5px'}">${'· '.repeat(a.level - 1)}${esc(a.nameAr)}</td>
+                  <td style="font-size:11.5px;color:var(--ink3)">${esc(a.nameEn)}</td>
+                  <td><span class="badge-pill ${typeCls}">${a.type}</span></td>
+                  <td class="cur" style="font-weight:${a.level <= 2 ? '800' : '600'};color:${a.balance >= 0 ? 'var(--grn)' : 'var(--red)'}">${fmtMoney(a.balance)}</td>
+                  <td><span class="badge-pill b-info" style="font-size:9.5px">L${a.level}</span></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: ASSETS
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.assets = {
+  render() {
+    return `
+    <div class="view">
+      <div class="view-sub">الأصول الثابتة مع الإهلاك التلقائي (القسط الثابت، المتناقص، وحدات الإنتاج).</div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:20px">
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--purSoft);color:var(--pur)">🏭</div>
+          <div class="lbl">إجمالي الأصول</div>
+          <div class="val" style="color:var(--pur)"><span class="cur">SAR</span>2,750,000</div>
+          <div class="delta flat">● 47 أصل نشط</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--orgSoft);color:var(--org)">📉</div>
+          <div class="lbl">مجمع الإهلاك</div>
+          <div class="val" style="color:var(--org)"><span class="cur">SAR</span>890,000</div>
+          <div class="delta flat">● 32% من التكلفة</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--grnSoft);color:var(--grn)">💎</div>
+          <div class="lbl">القيمة الدفترية</div>
+          <div class="val" style="color:var(--grn)"><span class="cur">SAR</span>1,860,000</div>
+          <div class="delta down">▲ 68% من التكلفة</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--cyanSoft);color:var(--cyan)">📅</div>
+          <div class="lbl">إهلاك الشهر</div>
+          <div class="val" style="color:var(--cyan)"><span class="cur">SAR</span>145,000</div>
+          <div class="delta flat">● ترحيل آلي في 30/09</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="hic">🏭</span>سجل الأصول الثابتة</h3>
+          <div class="actions">
+            <button class="btn-sm" onclick="toast('تشغيل الإهلاك الدوري','info')">▶ تشغيل الإهلاك</button>
+            <button class="btn-sm accent" onclick="toast('رسملة أصل جديد','info')">+ أصل جديد</button>
+          </div>
+        </div>
+        <div class="t-wrap">
+          <table>
+            <thead><tr>
+              <th>كود الأصل</th><th>الوصف</th><th>الفئة</th><th>الموقع</th>
+              <th class="num">التكلفة</th><th class="num">مجمع الإهلاك</th>
+              <th class="num">القيمة الدفترية</th><th>طريقة الإهلاك</th><th>الحالة</th>
+            </tr></thead>
+            <tbody>
+              ${[
+                { code:'FA-0001', desc:'مبنى المصنع الرئيسي',    cat:'🏢 مباني',  loc:'الرياض',   cost:1800000, acc:320000, method:'قسط ثابت 40س',  st:'active'   },
+                { code:'FA-0002', desc:'خط إنتاج A',             cat:'⚙ آلات',    loc:'الرياض',   cost:520000,  acc:145000, method:'متناقص مضاعف',  st:'active'   },
+                { code:'FA-0003', desc:'أسطول 5 سيارات',          cat:'🚗 سيارات', loc:'المجموعة', cost:280000,  acc:95000,  method:'قسط ثابت 5س',   st:'active'   },
+                { code:'FA-0004', desc:'خوادم مركز البيانات',     cat:'💻 حاسبات', loc:'جدة',      cost:150000,  acc:65000,  method:'قسط ثابت 4س',   st:'active'   },
+                { code:'FA-0005', desc:'أثاث مكاتب الرياض',       cat:'🪑 أثاث',   loc:'الرياض',   cost:0,       acc:0,      method:'—',              st:'disposed' }
+              ].map(a => {
+                const bookVal = a.cost - a.acc;
+                return `<tr onclick="toast('فتح أصل ${a.code}','info')">
+                  <td><span class="mono" style="font-weight:700;color:var(--pur)">${a.code}</span></td>
+                  <td style="font-size:12.5px">${esc(a.desc)}</td>
+                  <td style="font-size:11.5px">${esc(a.cat)}</td>
+                  <td style="font-size:11.5px;color:var(--ink3)">${esc(a.loc)}</td>
+                  <td class="cur">${fmtMoney(a.cost)}</td>
+                  <td class="cur" style="color:var(--org)">${fmtMoney(a.acc)}</td>
+                  <td class="cur" style="font-weight:800;color:var(--grn)">${fmtMoney(bookVal)}</td>
+                  <td style="font-size:11.5px;color:var(--ink3)">${esc(a.method)}</td>
+                  <td>${a.st === 'active'
+                    ? '<span class="badge-pill b-ok">نشط</span>'
+                    : '<span class="badge-pill b-cancelled">مستبعد</span>'}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: INTERCOMPANY
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.intercompany = {
+  render() {
+    return `
+    <div class="view">
+      <div class="view-sub">المعاملات بين الشركات التابعة مع المطابقة التلقائية والاستبعاد عند التوحيد.</div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:20px">
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--purSoft);color:var(--pur)">🔄</div>
+          <div class="lbl">معاملات IC</div>
+          <div class="val" style="color:var(--pur)">24</div>
+          <div class="delta flat">● هذا الشهر</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--grnSoft);color:var(--grn)">✓</div>
+          <div class="lbl">مطابقة</div>
+          <div class="val" style="color:var(--grn)">21</div>
+          <div class="delta down">▲ 87%</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--orgSoft);color:var(--org)">⚠</div>
+          <div class="lbl">بانتظار المطابقة</div>
+          <div class="val" style="color:var(--org)">3</div>
+          <div class="delta flat">● فروق صغيرة</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--redSoft);color:var(--red)">🚫</div>
+          <div class="lbl">فروق</div>
+          <div class="val" style="color:var(--red)"><span class="cur">SAR</span>2,340</div>
+          <div class="delta flat">● تحتاج تسوية</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3><span class="hic">🔄</span>معاملات بين الشركات</h3></div>
+        <div class="t-wrap">
+          <table>
+            <thead><tr>
+              <th>رقم المعاملة</th><th>من</th><th>إلى</th><th>الوصف</th>
+              <th class="num">المبلغ</th><th>المطابقة</th><th>التاريخ</th>
+            </tr></thead>
+            <tbody>
+              ${[
+                { no:'IC-2026-00124', from:'أكمي الرياض',    to:'أكمي جدة',      desc:'خدمات إدارية Q3',  amt:45000,  match:'matched',     date:'2026-09-28' },
+                { no:'IC-2026-00125', from:'أكمي الصناعية',  to:'أكمي الرياض',    desc:'بيع مواد خام',     amt:180000, match:'matched',     date:'2026-09-29' },
+                { no:'IC-2026-00126', from:'أكمي جدة',       to:'أكمي الرياض',    desc:'إيجار مستودع',     amt:35000,  match:'pending',     date:'2026-09-30' },
+                { no:'IC-2026-00127', from:'أكمي الرياض',    to:'أكمي الصناعية',  desc:'خدمات IT',         amt:28000,  match:'discrepancy', date:'2026-10-01' }
+              ].map(ic => `
+                <tr onclick="toast('تفاصيل ${ic.no}','info')">
+                  <td><span class="mono" style="font-weight:700;color:var(--pur)">${esc(ic.no)}</span></td>
+                  <td><span class="badge-pill b-info">${esc(ic.from)}</span></td>
+                  <td><span class="badge-pill b-gov">${esc(ic.to)}</span></td>
+                  <td style="font-size:12px">${esc(ic.desc)}</td>
+                  <td class="cur" style="font-weight:700">${fmtMoney(ic.amt)}</td>
+                  <td>${ic.match === 'matched'
+                    ? '<span class="badge-pill b-ok">مطابق ✓</span>'
+                    : ic.match === 'pending'
+                      ? '<span class="badge-pill b-med">قيد المطابقة</span>'
+                      : '<span class="badge-pill b-crit">فرق</span>'}</td>
+                  <td style="font-size:11px;color:var(--ink3);font-family:var(--mono);direction:ltr">${ic.date}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: CLOSING
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.closing = {
+  render() {
+    const checklist = [
+      { task:'ترحيل جميع الفواتير المستحقة',      done:true,  who:'فهد الدوسري'  },
+      { task:'تشغيل الإهلاك الشهري',              done:true,  who:'نورة القحطاني' },
+      { task:'تسوية حسابات البنوك',               done:true,  who:'منى الفهد'    },
+      { task:'ترحيل قيود الاستحقاق',              done:true,  who:'نورة القحطاني' },
+      { task:'مطابقة بين الشركات (IC)',           done:false, who:'خالد الحربي'  },
+      { task:'إعادة تقييم العملات الأجنبية',      done:false, who:'نورة القحطاني' },
+      { task:'مراجعة ميزان المراجعة',             done:false, who:'خالد الحربي'  },
+      { task:'إغلاق الفترة رسميًا',               done:false, who:'سارة العمري'  }
+    ];
+    const completed = checklist.filter(c => c.done).length;
+    const pct = Math.round((completed / checklist.length) * 100);
+
+    return `
+    <div class="view">
+      <div class="view-sub">إغلاق دوري بمستويات: مفتوح ← إغلاق ناعم ← إغلاق نهائي، مع إمكانية إعادة الفتح بصلاحية خاصة.</div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:20px">
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--grnSoft);color:var(--grn)">🔓</div>
+          <div class="lbl">الفترة الحالية</div>
+          <div class="val" style="font-size:22px">أكتوبر 2026</div>
+          <div class="delta flat">● مفتوحة</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--yelSoft);color:var(--yel)">🔒</div>
+          <div class="lbl">آخر إغلاق نهائي</div>
+          <div class="val" style="font-size:22px">سبتمبر 2026</div>
+          <div class="delta down">✓ مكتمل</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--cyanSoft);color:var(--cyan)">📋</div>
+          <div class="lbl">اكتمال قائمة المهام</div>
+          <div class="val" style="color:var(--cyan)">${pct}%</div>
+          <div class="delta flat">● ${completed}/${checklist.length} مهمة</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--orgSoft);color:var(--org)">⚠</div>
+          <div class="lbl">مهام متبقية</div>
+          <div class="val" style="color:var(--org)">${checklist.length - completed}</div>
+          <div class="delta flat">● قبل الإغلاق</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="hic">🔒</span>قائمة مهام الإغلاق — أكتوبر 2026</h3>
+          <div class="actions">
+            <button class="btn-sm">🔓 إغلاق ناعم</button>
+            <button class="btn-sm accent">🔒 إغلاق نهائي</button>
+          </div>
+        </div>
+        <div style="padding:8px 0">
+          ${checklist.map(c => `
+            <div style="padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:13px">
+              <div style="width:26px;height:26px;border-radius:50%;background:${c.done ? 'var(--grnSoft)' : 'var(--panel2)'};border:1.5px solid ${c.done ? 'var(--grn)' : 'var(--line2)'};display:grid;place-items:center;flex-shrink:0;color:${c.done ? 'var(--grn)' : 'var(--ink3)'};font-weight:800;font-size:13px">${c.done ? '✓' : ''}</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:13px;font-weight:${c.done ? '500' : '600'};color:${c.done ? 'var(--ink3)' : 'var(--ink)'};${c.done ? 'text-decoration:line-through' : ''}">${esc(c.task)}</div>
+                <div style="font-size:11px;color:var(--ink3);margin-top:3px">المسؤول: ${esc(c.who)}</div>
+              </div>
+              ${c.done
+                ? '<span class="badge-pill b-ok">مكتمل</span>'
+                : '<span class="badge-pill b-med">معلّق</span>'}
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="notice warn" style="margin-top:18px">
+        ⚠️ <b>تنبيه:</b> الإغلاق النهائي يمنع أي تعديل على الفترة إلا بصلاحية "إعادة فتح" (CFO فقط).
+      </div>
+    </div>`;
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: REPORTS
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.reports = {
+  render() {
+    const reports = [
+      { icon:'📊', name:'الميزانية العمومية',    desc:'أصول، التزامات، حقوق ملكية',  cat:'أساسي' },
+      { icon:'📈', name:'قائمة الدخل',           desc:'إيرادات، مصروفات، ربح',       cat:'أساسي' },
+      { icon:'💵', name:'التدفق النقدي',          desc:'تشغيلي، استثماري، تمويلي',    cat:'أساسي' },
+      { icon:'⚖', name:'ميزان المراجعة',         desc:'أرصدة جميع الحسابات',         cat:'أساسي' },
+      { icon:'📚', name:'دفتر الأستاذ',           desc:'تفاصيل حركات الحسابات',       cat:'أساسي' },
+      { icon:'⏰', name:'تقادم الدائنين',          desc:'AP Aging Report',            cat:'AP' },
+      { icon:'⏰', name:'تقادم المدينين',          desc:'AR Aging Report',            cat:'AR' },
+      { icon:'🎯', name:'الموازنة مقابل الفعلي',   desc:'تحليل الانحرافات',            cat:'تحليلي' },
+      { icon:'🇸🇦', name:'إقرار ض.ق.م',           desc:'ضريبة القيمة المضافة',       cat:'ضريبي' },
+      { icon:'📋', name:'إقرار ضريبة الاستقطاع',   desc:'WHT Return',                 cat:'ضريبي' },
+      { icon:'💎', name:'سجل الأصول الثابتة',      desc:'Assets Register',            cat:'أصول' },
+      { icon:'📉', name:'جدول الإهلاك',            desc:'Depreciation Schedule',      cat:'أصول' },
+      { icon:'🔍', name:'تقرير التدقيق',          desc:'Audit Report',               cat:'إداري' },
+      { icon:'📌', name:'التقرير الإداري',         desc:'Management Report',          cat:'إداري' }
+    ];
+    const cats = [...new Set(reports.map(r => r.cat))];
+    return `
+    <div class="view">
+      <div class="view-sub">محرك تقارير مرن مع إمكانية بناء تقارير مخصصة وجدولة توزيعها.</div>
+
+      <div class="filter-chips">
+        <button class="chip on">جميع التقارير</button>
+        ${cats.map(c => `<button class="chip">${esc(c)}</button>`).join('')}
+        <button class="chip accent" style="border-color:var(--amber);color:var(--amber)">+ تقرير مخصص</button>
+      </div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">
+        ${reports.map(r => `
+          <div class="card pad" style="cursor:pointer;transition:.15s" onmouseover="this.style.borderColor='var(--amber)'" onmouseout="this.style.borderColor='var(--line)'" onclick="toast('فتح تقرير: ${esc(r.name)}','info')">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="width:44px;height:44px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;font-size:20px;flex-shrink:0">${r.icon}</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:13.5px;font-weight:700;line-height:1.3">${esc(r.name)}</div>
+                <div style="font-size:11.5px;color:var(--ink3);margin-top:4px;line-height:1.5">${esc(r.desc)}</div>
+                <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+                  <span class="badge-pill b-info">${esc(r.cat)}</span>
+                </div>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>
+
+      <div class="grid" style="grid-template-columns:2fr 1fr;gap:16px;margin-top:20px">
+        <div class="card">
+          <div class="card-head"><h3><span class="hic">📈</span>ميزان المراجعة المختصر</h3></div>
+          <div class="t-wrap">
+            <table>
+              <thead><tr><th>الحساب</th><th class="num">مدين</th><th class="num">دائن</th><th class="num">الرصيد</th></tr></thead>
+              <tbody>
+                <tr><td>الأصول</td><td class="cur">4,850,000</td><td class="cur">—</td><td class="cur" style="color:var(--grn)">4,850,000</td></tr>
+                <tr><td>الالتزامات</td><td class="cur">—</td><td class="cur">2,350,000</td><td class="cur" style="color:var(--red)">2,350,000</td></tr>
+                <tr><td>حقوق الملكية</td><td class="cur">—</td><td class="cur">2,500,000</td><td class="cur" style="color:var(--pur)">2,500,000</td></tr>
+                <tr><td>الإيرادات</td><td class="cur">—</td><td class="cur">3,200,000</td><td class="cur" style="color:var(--cyan)">3,200,000</td></tr>
+                <tr><td>المصروفات</td><td class="cur">1,980,000</td><td class="cur">—</td><td class="cur" style="color:var(--org)">1,980,000</td></tr>
+                <tr class="total-row"><td>الإجمالي</td><td class="cur">6,830,000</td><td class="cur">8,050,000</td><td class="cur">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3><span class="hic">⚡</span>تقارير سريعة</h3></div>
+          <div class="card pad" style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn-sm" style="justify-content:flex-start;padding:12px 14px" onclick="toast('جارٍ إنشاء ميزان المراجعة…','info')">📊 ميزان المراجعة — سبتمبر</button>
+            <button class="btn-sm" style="justify-content:flex-start;padding:12px 14px" onclick="toast('جارٍ إنشاء قائمة الدخل…','info')">📈 قائمة الدخل — Q3</button>
+            <button class="btn-sm" style="justify-content:flex-start;padding:12px 14px" onclick="toast('جارٍ إنشاء إقرار ض.ق.م…','info')">🇸🇦 إقرار ض.ق.م — Q3</button>
+            <button class="btn-sm" style="justify-content:flex-start;padding:12px 14px" onclick="toast('جارٍ إنشاء التقرير الإداري…','info')">📌 التقرير الإداري</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: APPROVALS
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.approvals = {
+  render() {
+    return `
+    <div class="view">
+      <div class="view-sub">صندوق الاعتمادات — يُبنى تلقائيًا من مصفوفة الاعتماد المُهيَّأة.</div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:20px">
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--yelSoft);color:var(--yel)">⏳</div>
+          <div class="lbl">بانتظار اعتمادك</div>
+          <div class="val" style="color:var(--yel)">${APPROVALS.length}</div>
+          <div class="delta flat">● SLA: 48 ساعة</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--redSoft);color:var(--red)">🚨</div>
+          <div class="lbl">عاجل</div>
+          <div class="val" style="color:var(--red)">${APPROVALS.filter(a => a.urgent).length}</div>
+          <div class="delta up">▲ تجاوزت نصف SLA</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--grnSoft);color:var(--grn)">✓</div>
+          <div class="lbl">معتمد اليوم</div>
+          <div class="val" style="color:var(--grn)">14</div>
+          <div class="delta down">▲ 3 عن الأمس</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--cyanSoft);color:var(--cyan)">📊</div>
+          <div class="lbl">متوسط زمن الاعتماد</div>
+          <div class="val">4.2 <span style="font-size:14px;color:var(--ink3)">ساعة</span></div>
+          <div class="delta down">▼ 1.3 عن الأسبوع الماضي</div>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px">
+        ${APPROVALS.map(a => `
+          <div class="approval-card ${a.urgent ? 'urgent' : 'normal'}">
+            <div class="ac-head">
+              <span class="ac-no">${esc(a.no)}</span>
+              ${a.urgent ? '<span class="badge-pill b-crit">عاجل</span>' : '<span class="badge-pill b-info">عادي</span>'}
+            </div>
+            <div class="ac-desc">${esc(a.desc)}</div>
+            <div class="ac-amt">${fmtMoney(a.amount)} <span style="font-size:11px;color:var(--ink3);font-weight:500">SAR</span></div>
+            <div class="ac-meta">
+              <span>👤 ${esc(a.requester)}</span>
+              <span>⏱ منذ ${a.age}</span>
+              <span>📍 الدور: ${esc(a.role)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink3);padding-top:8px;border-top:1px solid var(--line)">
+              <span>المرحلة ${a.step} من ${a.total}</span>
+              <div class="hbar-track" style="flex:1;height:5px">
+                <div class="hbar-fill" style="width:${(a.step / a.total) * 100}%;background:var(--amber)"></div>
+              </div>
+            </div>
+            <div class="ac-actions">
+              <button class="btn-sm primary" style="flex:1;justify-content:center" onclick="event.stopPropagation();approveItem('${a.no}')">✓ اعتماد</button>
+              <button class="btn-sm danger" onclick="event.stopPropagation();toast('تم رفض ${a.no}','warn')">✕ رفض</button>
+              <button class="btn-sm" onclick="event.stopPropagation();toast('تم التفويض','info')">↪ تفويض</button>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+};
+
+function approveItem(no) {
+  const idx = APPROVALS.findIndex(a => a.no === no);
+  if (idx >= 0) APPROVALS.splice(idx, 1);
+  render();
+  toast(`✓ تم اعتماد ${no} وتمريره للمرحلة التالية`, 'ok');
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: ZATCA
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.zatca = {
+  render() {
+    return `
+    <div class="view">
+      <div class="view-sub">
+        تكامل الفاتورة الإلكترونية مع منصة فاتورة — ZATCA Fatoora.
+        <span class="saudi-ribbon" style="margin-inline-start:8px">🇸🇦 Phase 2 Compliant</span>
+      </div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:20px">
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--grnSoft);color:var(--grn)">🇸🇦</div>
+          <div class="lbl">حالة التسجيل</div>
+          <div class="val" style="font-size:20px;color:var(--grn)">مُفعّل ✓</div>
+          <div class="delta flat">● CSID مُعتمد</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--cyanSoft);color:var(--cyan)">📄</div>
+          <div class="lbl">فواتير مُرسلة</div>
+          <div class="val" style="color:var(--cyan)">1,247</div>
+          <div class="delta flat">● هذا الربع</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--grnSoft);color:var(--grn)">✓</div>
+          <div class="lbl">Cleared</div>
+          <div class="val" style="color:var(--grn)">1,198</div>
+          <div class="delta flat">● 96%</div>
+        </div>
+        <div class="card kpi">
+          <div class="kicon" style="background:var(--redSoft);color:var(--red)">⚠</div>
+          <div class="lbl">مرفوضة</div>
+          <div class="val" style="color:var(--red)">3</div>
+          <div class="delta flat">● تحتاج تصحيح</div>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:2fr 1fr;gap:16px">
+        <div class="card">
+          <div class="card-head"><h3><span class="hic">📄</span>أحدث الفواتير المُرسلة</h3></div>
+          <div class="t-wrap">
+            <table>
+              <thead><tr>
+                <th>رقم الفاتورة</th><th>العميل / المورّد</th>
+                <th class="num">الإجمالي</th><th class="num">ض.ق.م</th>
+                <th>UUID</th><th>الحالة</th>
+              </tr></thead>
+              <tbody>
+                ${[
+                  { no:'INV-2026-01145', party:'شركة الرياض للتجارة',    total:517500, vat:67500, uuid:'f8a3d5e2-...', st:'cleared'  },
+                  { no:'INV-2026-01144', party:'مجموعة الأعمال المتحدة', total:207000, vat:27000, uuid:'9c2b4f1a-...', st:'cleared'  },
+                  { no:'AP-2026-01452',  party:'شركة الرياض للتوريدات',  total:269500, vat:36750, uuid:'3e7d1a8c-...', st:'reported' },
+                  { no:'INV-2026-01143', party:'مؤسسة الشرق للتجارة',    total:138000, vat:18000, uuid:'1b4e9f2d-...', st:'cleared'  },
+                  { no:'INV-2026-01142', party:'شركة البناء الحديث',     total:402500, vat:52500, uuid:'—',            st:'failed'   }
+                ].map(i => `
+                  <tr onclick="toast('تفاصيل ${i.no}','info')">
+                    <td><span class="mono" style="font-weight:700;color:var(--amber)">${esc(i.no)}</span></td>
+                    <td style="font-size:12px">${esc(i.party)}</td>
+                    <td class="cur">${fmtMoney(i.total)}</td>
+                    <td class="cur" style="color:var(--cyan)">${fmtMoney(i.vat)}</td>
+                    <td><span class="mono" style="font-size:10.5px;color:var(--ink3)">${i.uuid}</span></td>
+                    <td>${i.st === 'cleared'
+                      ? '<span class="badge-pill b-cleared">Cleared ✓</span>'
+                      : i.st === 'reported'
+                        ? '<span class="badge-pill b-med">Reported</span>'
+                        : '<span class="badge-pill b-crit">Failed</span>'}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3><span class="hic">📱</span>نموذج QR — TLV</h3></div>
+          <div class="card pad" style="text-align:center">
+            <div class="zatca-qr">
+              <svg width="180" height="180" viewBox="0 0 33 33">
+                ${Array.from({ length: 33 }, (_, y) =>
+                  Array.from({ length: 33 }, (_, x) => {
+                    const corner = (x < 8 && y < 8) || (x > 24 && y < 8) || (x < 8 && y > 24);
+                    const fill = corner
+                      ? ((x < 3 && y < 3) || (x > 4 && y < 3 && x < 8) || (x < 3 && y > 4 && y < 8)) ? 0 : 1
+                      : ((x * y + x + y) % 3 === 0) ? 1 : 0;
+                    return fill ? `<rect x="${x}" y="${y}" width="1" height="1" fill="#000"/>` : '';
+                  }).join('')
+                ).join('')}
+              </svg>
+            </div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:12px;direction:ltr">
+              Base64 TLV · 5 tags encoded
+            </div>
+            <div style="margin-top:10px;font-size:11px;color:var(--ink3);line-height:1.7;text-align:start">
+              <div><b>Tag 1</b> — اسم البائع</div>
+              <div><b>Tag 2</b> — الرقم الضريبي</div>
+              <div><b>Tag 3</b> — الطابع الزمني</div>
+              <div><b>Tag 4</b> — الإجمالي مع ض.ق.م</div>
+              <div><b>Tag 5</b> — قيمة ض.ق.م</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notice saudi" style="margin-top:20px">
+        <b>🇸🇦 حالة الامتثال:</b><br>
+        • المرحلة الأولى (Generation): مُكتملة ✓<br>
+        • المرحلة الثانية (Integration): مُفعّلة — إرسال تلقائي إلى منصة فاتورة<br>
+        • Format: UBL 2.1 XML · التوقيع: XAdES-B-B
+      </div>
+    </div>`;
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: AUDIT
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.audit = {
+  render() {
+    return `
+    <div class="view">
+      <div class="view-sub">
+        سجل تدقيق غير قابل للتعديل — يوثّق كل عملية في النظام.
+        <span class="saudi-ribbon" style="margin-inline-start:8px">🔒 Append-Only</span>
+      </div>
+
+      <div class="filter-chips">
+        <button class="chip on">الكل</button>
+        <button class="chip">CREATE</button>
+        <button class="chip">UPDATE</button>
+        <button class="chip">APPROVE</button>
+        <button class="chip">POST</button>
+        <button class="chip">CONFIG_CHANGE</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="hic">⏱</span>سجل التدقيق</h3>
+          <button class="btn-sm" onclick="toast('تم تصدير السجل','ok')">⬇ تصدير</button>
+        </div>
+        <div>
+          ${AUDIT_LOG.map(a => {
+            const icon = {
+              APPROVE:       { i:'✓',  c:'var(--grn)'   },
+              POST:          { i:'📚', c:'var(--cyan)'  },
+              CREATE:        { i:'➕', c:'var(--pur)'   },
+              UPDATE:        { i:'✎',  c:'var(--org)'   },
+              RECONCILE:     { i:'🏦', c:'var(--cyan)'  },
+              READ:          { i:'👁', c:'var(--ink3)'  },
+              CONFIG_CHANGE: { i:'⚙',  c:'var(--amber)' }
+            }[a.action] || { i:'●', c:'var(--ink3)' };
+
+            return `
+              <div style="padding:14px 20px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:flex-start">
+                <div style="width:36px;height:36px;border-radius:10px;background:${icon.c}22;color:${icon.c};display:grid;place-items:center;font-size:15px;flex-shrink:0">${icon.i}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:13px;font-weight:700">
+                    ${esc(a.actor)}
+                    <span style="font-weight:500;color:var(--ink3);font-size:11.5px;margin-inline-start:6px">${esc(a.role)}</span>
+                    <span class="badge-pill ${a.action === 'CONFIG_CHANGE' ? 'b-gov' : 'b-info'}" style="margin-inline-start:8px;font-size:9.5px">${esc(a.action)}</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--ink2);margin-top:5px">
+                    ${esc(a.desc)} · <span class="mono" style="color:var(--amber);font-size:11.5px">${esc(a.entity)}</span>
+                  </div>
+                  ${a.before !== '—' || a.after !== '—' ? `
+                    <div style="font-size:11.5px;color:var(--ink3);margin-top:6px;font-family:var(--mono);direction:ltr">
+                      <span style="color:var(--red)">${esc(a.before)}</span>
+                      <span style="margin:0 6px">→</span>
+                      <span style="color:var(--grn)">${esc(a.after)}</span>
+                    </div>` : ''}
+                  ${a.reason ? `<div style="font-size:11.5px;color:var(--pur);margin-top:5px">📝 ${esc(a.reason)}</div>` : ''}
+                  <div style="font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:6px">${esc(a.ts)}</div>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   VIEW: SETTINGS
+   ═══════════════════════════════════════════════════════════════════ */
+VIEWS.settings = {
+  render() {
+    return `
+    <div class="view">
+      <div class="view-sub">
+        محرك التهيئة — قلب النظام. كل قواعد العمل تُدار من هنا بدون كتابة كود.
+        <span class="saudi-ribbon" style="margin-inline-start:8px">⚙ No Hard-Coded Rules</span>
+      </div>
+
+      <div class="filter-chips">
+        <button class="chip on">عام</button>
+        <button class="chip">الهيكل التنظيمي</button>
+        <button class="chip">مصفوفة الاعتماد</button>
+        <button class="chip">قواعد الموازنة</button>
+        <button class="chip">الضرائب</button>
+        <button class="chip">العملات</button>
+        <button class="chip">فصل المهام (SoD)</button>
+      </div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px">
+        <div class="card pad" style="cursor:pointer" onclick="showConfig('approval')">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="width:42px;height:42px;border-radius:11px;background:var(--amberSoft);color:var(--amber);display:grid;place-items:center;font-size:19px">✓</div>
+            <div>
+              <div style="font-size:13.5px;font-weight:700">مصفوفة الاعتماد</div>
+              <div style="font-size:11px;color:var(--ink3)">Approval Matrix</div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--ink2);line-height:1.6">
+            حدود الاعتماد حسب المبلغ، القسم، مركز التكلفة، ونوع المعاملة.
+          </div>
+          <div style="margin-top:12px;font-size:10.5px;color:var(--ink3);font-family:var(--mono)">finance.approval.matrix</div>
+        </div>
+
+        <div class="card pad" style="cursor:pointer" onclick="showConfig('budget')">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="width:42px;height:42px;border-radius:11px;background:var(--grnSoft);color:var(--grn);display:grid;place-items:center;font-size:19px">🎯</div>
+            <div>
+              <div style="font-size:13.5px;font-weight:700">قواعد الموازنة</div>
+              <div style="font-size:11px;color:var(--ink3)">Budget Rules</div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--ink2);line-height:1.6">
+            نمط التحكم، توقيت الفحص، الحجز، الاستهلاك، والإفراج.
+          </div>
+          <div style="margin-top:12px;font-size:10.5px;color:var(--ink3);font-family:var(--mono)">finance.budget.rules</div>
+        </div>
+
+        <div class="card pad" style="cursor:pointer" onclick="showConfig('tax')">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="width:42px;height:42px;border-radius:11px;background:var(--cyanSoft);color:var(--cyan);display:grid;place-items:center;font-size:19px">🇸🇦</div>
+            <div>
+              <div style="font-size:13.5px;font-weight:700">الإعدادات الضريبية</div>
+              <div style="font-size:11px;color:var(--ink3)">Tax Configuration</div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--ink2);line-height:1.6">
+            ض.ق.م 15%، WHT، الزكاة، وأكواد الضريبة.
+          </div>
+          <div style="margin-top:12px;font-size:10.5px;color:var(--ink3);font-family:var(--mono)">finance.tax.defaults</div>
+        </div>
+
+        <div class="card pad" style="cursor:pointer" onclick="showConfig('currency')">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="width:42px;height:42px;border-radius:11px;background:var(--purSoft);color:var(--pur);display:grid;place-items:center;font-size:19px">💱</div>
+            <div>
+              <div style="font-size:13.5px;font-weight:700">العملات وأسعار الصرف</div>
+              <div style="font-size:11px;color:var(--ink3)">Currency & FX</div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--ink2);line-height:1.6">
+            العملة الأساسية، مصدر الأسعار، إعادة التقييم.
+          </div>
+          <div style="margin-top:12px;font-size:10.5px;color:var(--ink3);font-family:var(--mono)">finance.currency.rules</div>
+        </div>
+
+        <div class="card pad" style="cursor:pointer" onclick="toast('فتح فصل المهام','info')">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="width:42px;height:42px;border-radius:11px;background:var(--redSoft);color:var(--red);display:grid;place-items:center;font-size:19px">🔐</div>
+            <div>
+              <div style="font-size:13.5px;font-weight:700">فصل المهام (SoD)</div>
+              <div style="font-size:11px;color:var(--ink3)">Segregation of Duties</div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--ink2);line-height:1.6">
+            منع تعارض الصلاحيات، كشف التضارب، قواعد الحظر.
+          </div>
+          <div style="margin-top:12px;font-size:10.5px;color:var(--ink3);font-family:var(--mono)">security.sod.rules</div>
+        </div>
+
+        <div class="card pad" style="cursor:pointer" onclick="toast('فتح إعدادات الإغلاق','info')">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="width:42px;height:42px;border-radius:11px;background:var(--orgSoft);color:var(--org);display:grid;place-items:center;font-size:19px">🔒</div>
+            <div>
+              <div style="font-size:13.5px;font-weight:700">قواعد الإغلاق الدوري</div>
+              <div style="font-size:11px;color:var(--ink3)">Period Close</div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--ink2);line-height:1.6">
+            الإغلاق الناعم، النهائي، وإعادة الفتح.
+          </div>
+          <div style="margin-top:12px;font-size:10.5px;color:var(--ink3);font-family:var(--mono)">finance.period.close.rules</div>
+        </div>
+      </div>
+
+      <div class="notice saudi" style="margin-top:22px">
+        <b>⚙️ المحرك قابل للتهيئة بالكامل:</b> جميع الحدود والقواعد (اعتماد، موازنة، ضرائب، عملات، إغلاق)
+        مخزّنة في قاعدة البيانات ويمكن تعديلها من قِبل مدير النظام دون الحاجة إلى إعادة نشر الكود.
+      </div>
+    </div>`;
+  }
+};
+
+function showConfig(key) {
+  const configs = {
+    approval: {
+      title: 'مصفوفة الاعتماد',
+      json: `{
+  <span class="key">"key"</span>: <span class="str">"finance.approval.matrix"</span>,
+  <span class="key">"scope"</span>: <span class="str">"COMPANY"</span>,
+  <span class="key">"PURCHASE_REQUEST"</span>: [
+    { <span class="key">"maxAmount"</span>: <span class="num">10000</span>,    <span class="key">"steps"</span>: [<span class="str">"MANAGER"</span>] },
+    { <span class="key">"maxAmount"</span>: <span class="num">100000</span>,   <span class="key">"steps"</span>: [<span class="str">"DEPT_MANAGER"</span>, <span class="str">"FINANCE"</span>] },
+    { <span class="key">"maxAmount"</span>: <span class="num">500000</span>,   <span class="key">"steps"</span>: [<span class="str">"DEPT_MANAGER"</span>, <span class="str">"FINANCE_MGR"</span>, <span class="str">"CFO"</span>] },
+    { <span class="key">"maxAmount"</span>: <span class="bool">null</span>,     <span class="key">"steps"</span>: [<span class="str">"CFO"</span>, <span class="str">"CEO"</span>] }
+  ],
+  <span class="key">"VENDOR_INVOICE"</span>: [
+    { <span class="key">"maxAmount"</span>: <span class="num">100000</span>,   <span class="key">"steps"</span>: [<span class="str">"FINANCE"</span>] },
+    { <span class="key">"maxAmount"</span>: <span class="bool">null</span>,     <span class="key">"steps"</span>: [<span class="str">"FINANCE_MGR"</span>, <span class="str">"CFO"</span>] }
+  ]
+}`
+    },
+    budget: {
+      title: 'قواعد الموازنة',
+      json: `{
+  <span class="key">"key"</span>: <span class="str">"finance.budget.rules"</span>,
+  <span class="key">"controlMode"</span>: <span class="str">"SOFT_BLOCK"</span>,
+  <span class="key">"checkTiming"</span>: <span class="str">"BEFORE_APPROVAL"</span>,
+  <span class="key">"reserveOn"</span>: [<span class="str">"PURCHASE_REQUEST"</span>, <span class="str">"PURCHASE_ORDER"</span>],
+  <span class="key">"consumeOn"</span>: [<span class="str">"VENDOR_INVOICE"</span>],
+  <span class="key">"releaseOn"</span>: [<span class="str">"CANCELLED"</span>, <span class="str">"REJECTED"</span>],
+  <span class="key">"missingBudgetAction"</span>: <span class="str">"BLOCK"</span>,
+  <span class="key">"allowExceptionRequest"</span>: <span class="bool">true</span>
+}`
+    },
+    tax: {
+      title: 'الإعدادات الضريبية',
+      json: `{
+  <span class="key">"key"</span>: <span class="str">"finance.tax.defaults"</span>,
+  <span class="key">"vatStandard"</span>: <span class="str">"VAT-15"</span>,
+  <span class="key">"vatZero"</span>: <span class="str">"VAT-0"</span>,
+  <span class="key">"whtServices"</span>: <span class="str">"WHT-5"</span>,
+  <span class="key">"whtRoyalties"</span>: <span class="str">"WHT-15"</span>,
+  <span class="key">"zakatRate"</span>: <span class="num">0.025</span>,
+  <span class="key">"zakatRateGregorian"</span>: <span class="num">0.02577</span>,
+  <span class="key">"roundingMode"</span>: <span class="str">"HALF_UP"</span>,
+  <span class="key">"decimals"</span>: <span class="num">2</span>
+}`
+    },
+    currency: {
+      title: 'العملات وأسعار الصرف',
+      json: `{
+  <span class="key">"key"</span>: <span class="str">"finance.currency.rules"</span>,
+  <span class="key">"baseCurrency"</span>: <span class="str">"SAR"</span>,
+  <span class="key">"rateSource"</span>: <span class="str">"SAMA"</span>,
+  <span class="key">"rateFetchCron"</span>: <span class="str">"0 6 * * *"</span>,
+  <span class="key">"revaluation"</span>: {
+    <span class="key">"enabled"</span>: <span class="bool">true</span>,
+    <span class="key">"frequency"</span>: <span class="str">"MONTHLY"</span>,
+    <span class="key">"accounts"</span>: {
+      <span class="key">"gain"</span>: <span class="str">"4100-03"</span>,
+      <span class="key">"loss"</span>: <span class="str">"5100-03"</span>
+    }
+  }
+}`
+    }
+  };
+  const c = configs[key];
+  openCenter(c.title, `
+    <div style="font-size:12px;color:var(--ink3);margin-bottom:12px">
+      <span class="mono">finance.${key}</span> · الشركة: ACME-SA · آخر تحديث: 2026-10-01
+    </div>
+    <div class="matrix-editor"><pre>${c.json}</pre></div>
+    <div class="notice info" style="margin-top:14px">
+      💡 يمكن تعديل هذا الإعداد مباشرة من واجهة الإدارة. سيُسجَّل التعديل في سجل التدقيق مع السبب.
+    </div>
+    <div style="display:flex;gap:8px;margin-top:20px">
+      <button class="btn-sm primary" style="flex:1;justify-content:center;padding:12px" onclick="toast('تم حفظ التعديل — سيُسجَّل في سجل التدقيق','ok');closeModal()">💾 حفظ التعديل</button>
+      <button class="btn-sm" style="padding:12px 18px" onclick="closeModal()">إلغاء</button>
+    </div>
+  `, true);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PROFILE
+   ═══════════════════════════════════════════════════════════════════ */
+function showProfile() {
+  const r = ROLES[S.roleKey];
+  const c = CLR[r.clr];
+  openDrawer(
+    `<div style="display:flex;align-items:center;gap:14px">
+      <div class="avatar" style="width:48px;height:48px;font-size:17px;background:${r.avatar}">${r.initials}</div>
+      <div>
+        <div style="font-size:16px;font-weight:800">${esc(r.name)}</div>
+        <div style="font-size:12px;color:var(--ink3)">${esc(r.label)} · ${esc(S.companyName)}</div>
+      </div>
+    </div>`,
+    `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+      <span class="clr-chip" style="background:${c.hex}22;color:${c.hex}">
+        <span class="clr-dot" style="background:${c.hex}"></span>${c.label}
+      </span>
+      <span class="badge-pill b-info">جلسة نشطة</span>
+      <span class="badge-pill b-ok">MFA مُفعّل</span>
+    </div>
+
+    <div class="dlist">
+      <div class="it"><div class="dli">🏢</div><div class="dlc"><div class="dlt">الشركة الحالية</div><div class="dld">${esc(S.companyName)}</div></div></div>
+      <div class="it"><div class="dli">🕐</div><div class="dlc"><div class="dlt">وقت الدخول</div><div class="dld">${fmtDateTime(new Date())}</div></div></div>
+      <div class="it"><div class="dli">🔐</div><div class="dlc"><div class="dlt">الصلاحيات</div><div class="dld">${esc(r.perms)}</div></div></div>
+      <div class="it"><div class="dli">🇸🇦</div><div class="dlc"><div class="dlt">الامتثال</div><div class="dld">SOCPA · ZATCA · VAT 15%</div></div></div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:22px">
+      <button class="btn-sm danger" onclick="closeModal();logout()">⏻ تسجيل الخروج</button>
+      <button class="btn-sm" onclick="toggleTheme();closeModal()">🌓 تبديل النمط</button>
+    </div>`
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   BOOT
+   ═══════════════════════════════════════════════════════════════════ */
+init();
+</script>
+</body>
+</html>
