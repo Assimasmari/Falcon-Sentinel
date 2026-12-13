@@ -1,0 +1,12 @@
+{
+  "name": "falcon-sentinel",
+  "version": "3.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test catalog.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
