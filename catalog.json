@@ -1,0 +1,688 @@
+[
+  {
+    "id": "HR",
+    "name": "الموارد البشرية",
+    "color": "#38bdf8",
+    "apps": [
+      {
+        "id": "HR-0",
+        "name": "Employee 360",
+        "output": "سجل الموظفين",
+        "accelerator": false
+      },
+      {
+        "id": "HR-1",
+        "name": "Talent Acquisition",
+        "output": "مسار التوظيف",
+        "accelerator": false
+      },
+      {
+        "id": "HR-2",
+        "name": "Smart Onboarding",
+        "output": "خطة المباشرة",
+        "accelerator": false
+      },
+      {
+        "id": "HR-3",
+        "name": "Performance Studio",
+        "output": "بطاقات الأداء",
+        "accelerator": false
+      },
+      {
+        "id": "HR-4",
+        "name": "Workforce Planner",
+        "output": "خطة القوى العاملة",
+        "accelerator": false
+      },
+      {
+        "id": "HR-5",
+        "name": "Competency Matrix",
+        "output": "مصفوفة الكفاءات",
+        "accelerator": false
+      },
+      {
+        "id": "HR-6",
+        "name": "Learning Academy",
+        "output": "سجلات التدريب",
+        "accelerator": false
+      },
+      {
+        "id": "HR-7",
+        "name": "Attendance Pro",
+        "output": "تقارير الحضور",
+        "accelerator": false
+      },
+      {
+        "id": "HR-8",
+        "name": "Succession Planner",
+        "output": "خريطة التعاقب",
+        "accelerator": false
+      },
+      {
+        "id": "HR-9",
+        "name": "Payroll Connect",
+        "output": "بيانات الاستحقاقات",
+        "accelerator": false
+      },
+      {
+        "id": "HR-10",
+        "name": "Employee Experience",
+        "output": "مؤشرات الرضا",
+        "accelerator": false
+      },
+      {
+        "id": "HR-11",
+        "name": "HR Service Desk",
+        "output": "تذاكر الخدمات",
+        "accelerator": false
+      },
+      {
+        "id": "HR-12",
+        "name": "Talent Intelligence AI",
+        "output": "توصيات المواهب",
+        "accelerator": true
+      },
+      {
+        "id": "HR-13",
+        "name": "HR Cost Simulator",
+        "output": "سيناريوهات التكلفة",
+        "accelerator": true
+      },
+      {
+        "id": "HR-14",
+        "name": "HR Workflow Agent",
+        "output": "مسارات الموافقات",
+        "accelerator": true
+      }
+    ]
+  },
+  {
+    "id": "R&D",
+    "name": "البحث والتطوير",
+    "color": "#a78bfa",
+    "apps": [
+      {
+        "id": "R&D-0",
+        "name": "Innovation Hub",
+        "output": "محفظة الأفكار",
+        "accelerator": false
+      },
+      {
+        "id": "R&D-1",
+        "name": "Research Manager",
+        "output": "سجل الأبحاث",
+        "accelerator": false
+      },
+      {
+        "id": "R&D-2",
+        "name": "Technology Radar",
+        "output": "خريطة التقنيات",
+        "accelerator": false
+      },
+      {
+        "id": "R&D-3",
+        "name": "TRL Tracker",
+        "output": "مصفوفة الجاهزية",
+        "accelerator": false
+      },
+      {
+        "id": "R&D-4",
+        "name": "Experiment Studio",
+        "output": "نتائج التجارب",
+        "accelerator": false
+      },
+      {
+        "id": "R&D-5",
+        "name": "Prototype Manager",
+        "output": "سجل النماذج",
+        "accelerator": false
+      },
+      {
+        "id": "R&D-6",
+        "name": "Lab Manager",
+        "output": "سجل المختبرات",
+        "accelerator": false
+      },
+      {
+        "id": "R&D-7",
+        "name": "IP Vault",
+        "output": "محفظة الملكية الفكرية",
+        "accelerator": false
+      },
+      {
+        "id": "R&D-8",
+        "name": "Stage Gate",
+        "output": "قرارات التطوير",
+        "accelerator": false
+      },
+      {
+        "id": "R&D-9",
+        "name": "Research Portfolio",
+        "output": "مصفوفة الأولويات",
+        "accelerator": false
+      },
+      {
+        "id": "R&D-10",
+        "name": "Technology Transfer",
+        "output": "خطط نقل التقنية",
+        "accelerator": false
+      },
+      {
+        "id": "R&D-11",
+        "name": "Research Knowledge",
+        "output": "مكتبة المعرفة",
+        "accelerator": false
+      },
+      {
+        "id": "R&D-12",
+        "name": "AI Research Scout",
+        "output": "موجز الأبحاث",
+        "accelerator": true
+      },
+      {
+        "id": "R&D-13",
+        "name": "Feasibility Accelerator",
+        "output": "دراسة الجدوى",
+        "accelerator": true
+      },
+      {
+        "id": "R&D-14",
+        "name": "Innovation Value Engine",
+        "output": "تقييم القيمة",
+        "accelerator": true
+      }
+    ]
+  },
+  {
+    "id": "Audit",
+    "name": "التدقيق والامتثال",
+    "color": "#facc15",
+    "apps": [
+      {
+        "id": "Audit-0",
+        "name": "Audit Planner",
+        "output": "خطة التدقيق",
+        "accelerator": false
+      },
+      {
+        "id": "Audit-1",
+        "name": "Audit Execution",
+        "output": "تقارير التدقيق",
+        "accelerator": false
+      },
+      {
+        "id": "Audit-2",
+        "name": "Compliance Register",
+        "output": "مصفوفة الالتزامات",
+        "accelerator": false
+      },
+      {
+        "id": "Audit-3",
+        "name": "Control Library",
+        "output": "مصفوفة الضوابط",
+        "accelerator": false
+      },
+      {
+        "id": "Audit-4",
+        "name": "Evidence Vault",
+        "output": "ملفات الأدلة",
+        "accelerator": false
+      },
+      {
+        "id": "Audit-5",
+        "name": "Findings Tracker",
+        "output": "سجل الملاحظات",
+        "accelerator": false
+      },
+      {
+        "id": "Audit-6",
+        "name": "Policy Manager",
+        "output": "سجل السياسات",
+        "accelerator": false
+      },
+      {
+        "id": "Audit-7",
+        "name": "Enterprise Risk",
+        "output": "خريطة المخاطر",
+        "accelerator": false
+      },
+      {
+        "id": "Audit-8",
+        "name": "Third Party Compliance",
+        "output": "تقييم الأطراف",
+        "accelerator": false
+      },
+      {
+        "id": "Audit-9",
+        "name": "Regulatory Watch",
+        "output": "التحديثات التنظيمية",
+        "accelerator": false
+      },
+      {
+        "id": "Audit-10",
+        "name": "Certification Ready",
+        "output": "تقرير الجاهزية",
+        "accelerator": false
+      },
+      {
+        "id": "Audit-11",
+        "name": "Integrity Channel",
+        "output": "سجل البلاغات",
+        "accelerator": false
+      },
+      {
+        "id": "Audit-12",
+        "name": "Continuous Audit AI",
+        "output": "تنبيهات التدقيق",
+        "accelerator": true
+      },
+      {
+        "id": "Audit-13",
+        "name": "Compliance Gap AI",
+        "output": "تقرير الفجوات",
+        "accelerator": true
+      },
+      {
+        "id": "Audit-14",
+        "name": "Financial Exposure Engine",
+        "output": "تقدير التعرض المالي",
+        "accelerator": true
+      }
+    ]
+  },
+  {
+    "id": "C&R",
+    "name": "الاتصال والعلاقات",
+    "color": "#f472b6",
+    "apps": [
+      {
+        "id": "C&R-0",
+        "name": "Stakeholder 360",
+        "output": "خريطة أصحاب المصلحة",
+        "accelerator": false
+      },
+      {
+        "id": "C&R-1",
+        "name": "Corporate Communication",
+        "output": "خطط الاتصال",
+        "accelerator": false
+      },
+      {
+        "id": "C&R-2",
+        "name": "Media Center",
+        "output": "أرشيف إعلامي",
+        "accelerator": false
+      },
+      {
+        "id": "C&R-3",
+        "name": "Relationship CRM",
+        "output": "سجل العلاقات",
+        "accelerator": false
+      },
+      {
+        "id": "C&R-4",
+        "name": "Partnership Manager",
+        "output": "محفظة الشراكات",
+        "accelerator": false
+      },
+      {
+        "id": "C&R-5",
+        "name": "Event Studio",
+        "output": "تقارير الفعاليات",
+        "accelerator": false
+      },
+      {
+        "id": "C&R-6",
+        "name": "Brand Guardian",
+        "output": "مكتبة الهوية",
+        "accelerator": false
+      },
+      {
+        "id": "C&R-7",
+        "name": "Internal Connect",
+        "output": "سجلات النشر",
+        "accelerator": false
+      },
+      {
+        "id": "C&R-8",
+        "name": "Reputation Monitor",
+        "output": "تقارير السمعة",
+        "accelerator": false
+      },
+      {
+        "id": "C&R-9",
+        "name": "Protocol Manager",
+        "output": "خطط الزيارات",
+        "accelerator": false
+      },
+      {
+        "id": "C&R-10",
+        "name": "Crisis Communication",
+        "output": "رسائل الأزمات",
+        "accelerator": false
+      },
+      {
+        "id": "C&R-11",
+        "name": "Government Relations",
+        "output": "سجل المعاملات",
+        "accelerator": false
+      },
+      {
+        "id": "C&R-12",
+        "name": "AI Content Studio",
+        "output": "مسودات المحتوى",
+        "accelerator": true
+      },
+      {
+        "id": "C&R-13",
+        "name": "Relationship Intelligence",
+        "output": "فرص الشراكات",
+        "accelerator": true
+      },
+      {
+        "id": "C&R-14",
+        "name": "Campaign ROI",
+        "output": "عائد الحملات",
+        "accelerator": true
+      }
+    ]
+  },
+  {
+    "id": "IT",
+    "name": "تقنية المعلومات",
+    "color": "#38bdf8",
+    "apps": [
+      {
+        "id": "IT-0",
+        "name": "IT Service Desk",
+        "output": "تذاكر الدعم",
+        "accelerator": false
+      },
+      {
+        "id": "IT-1",
+        "name": "IT Asset Manager",
+        "output": "سجل الأصول",
+        "accelerator": false
+      },
+      {
+        "id": "IT-2",
+        "name": "CMDB",
+        "output": "خريطة الاعتماديات",
+        "accelerator": false
+      },
+      {
+        "id": "IT-3",
+        "name": "License Manager",
+        "output": "تقارير التراخيص",
+        "accelerator": false
+      },
+      {
+        "id": "IT-4",
+        "name": "Infrastructure Monitor",
+        "output": "تقارير التوفر",
+        "accelerator": false
+      },
+      {
+        "id": "IT-5",
+        "name": "Cyber Risk",
+        "output": "سجل المخاطر",
+        "accelerator": false
+      },
+      {
+        "id": "IT-6",
+        "name": "Vulnerability Tracker",
+        "output": "سجل الثغرات",
+        "accelerator": false
+      },
+      {
+        "id": "IT-7",
+        "name": "Identity Governance",
+        "output": "مراجعة الوصول",
+        "accelerator": false
+      },
+      {
+        "id": "IT-8",
+        "name": "IT Change Manager",
+        "output": "سجل التغييرات",
+        "accelerator": false
+      },
+      {
+        "id": "IT-9",
+        "name": "Backup Assurance",
+        "output": "تقارير الاستعادة",
+        "accelerator": false
+      },
+      {
+        "id": "IT-10",
+        "name": "Cloud FinOps",
+        "output": "تكلفة السحابة",
+        "accelerator": false
+      },
+      {
+        "id": "IT-11",
+        "name": "Digital Transformation",
+        "output": "محفظة التحول",
+        "accelerator": false
+      },
+      {
+        "id": "IT-12",
+        "name": "AI IT Support",
+        "output": "توصيات الدعم",
+        "accelerator": true
+      },
+      {
+        "id": "IT-13",
+        "name": "Automation Studio",
+        "output": "تدفقات العمل",
+        "accelerator": true
+      },
+      {
+        "id": "IT-14",
+        "name": "Technology Cost Optimizer",
+        "output": "خطة تحسين الإنفاق",
+        "accelerator": true
+      }
+    ]
+  },
+  {
+    "id": "EHSS",
+    "name": "البيئة والصحة والسلامة والأمن",
+    "color": "#34d399",
+    "apps": [
+      {
+        "id": "EHSS-0",
+        "name": "EHSS Command",
+        "output": "مؤشرات EHSS",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-1",
+        "name": "Risk Assessment",
+        "output": "سجل المخاطر",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-2",
+        "name": "Inspection Pro",
+        "output": "تقارير التفتيش",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-3",
+        "name": "Incident Manager",
+        "output": "تقارير التحقيق",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-4",
+        "name": "CAPA Tracker",
+        "output": "سجل الإجراءات",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-5",
+        "name": "Permit to Work",
+        "output": "تصاريح العمل",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-6",
+        "name": "LOTO Manager",
+        "output": "سجلات العزل",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-7",
+        "name": "Occupational Health",
+        "output": "مؤشرات الصحة",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-8",
+        "name": "Industrial Hygiene",
+        "output": "تقارير التعرض",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-9",
+        "name": "Chemical Safety",
+        "output": "سجل المواد",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-10",
+        "name": "Fire Protection",
+        "output": "سجل فحص الحريق",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-11",
+        "name": "Emergency Command",
+        "output": "خطط الطوارئ",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-12",
+        "name": "Evacuation Studio",
+        "output": "مخططات الإخلاء",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-13",
+        "name": "Security Operations",
+        "output": "سجل الأمن",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-14",
+        "name": "Visitor & Access",
+        "output": "سجلات الدخول",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-15",
+        "name": "Environmental Monitor",
+        "output": "تقارير البيئة",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-16",
+        "name": "Waste & Carbon",
+        "output": "جرد الانبعاثات",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-17",
+        "name": "Contractor Safety",
+        "output": "تقييم المقاولين",
+        "accelerator": false
+      },
+      {
+        "id": "EHSS-18",
+        "name": "AI Safety Vision",
+        "output": "ملاحظات المخاطر",
+        "accelerator": true
+      },
+      {
+        "id": "EHSS-19",
+        "name": "Emergency Simulator",
+        "output": "تقارير المحاكاة",
+        "accelerator": true
+      },
+      {
+        "id": "EHSS-20",
+        "name": "EHSS Value Engine",
+        "output": "تقدير الخسائر",
+        "accelerator": true
+      }
+    ]
+  },
+  {
+    "id": "FM",
+    "name": "المرافق",
+    "color": "#38bdf8",
+    "apps": [
+      {
+        "id": "FM-0",
+        "name": "FM Dashboard",
+        "output": "مؤشرات المرافق",
+        "accelerator": false
+      },
+      {
+        "id": "FM-1",
+        "name": "Asset Map",
+        "output": "خريطة الأصول",
+        "accelerator": false
+      },
+      {
+        "id": "FM-2",
+        "name": "BMS",
+        "output": "قراءات المباني",
+        "accelerator": false
+      },
+      {
+        "id": "FM-3",
+        "name": "Blueprint Library",
+        "output": "سجل المخططات",
+        "accelerator": false
+      },
+      {
+        "id": "FM-4",
+        "name": "Warranty Manager",
+        "output": "سجل الضمانات",
+        "accelerator": false
+      }
+    ]
+  },
+  {
+    "id": "Procurement",
+    "name": "المشتريات",
+    "color": "#f5a524",
+    "apps": [
+      {
+        "id": "Procurement-0",
+        "name": "Supplier Manager",
+        "output": "سجل الموردين",
+        "accelerator": false
+      },
+      {
+        "id": "Procurement-1",
+        "name": "Inventory",
+        "output": "سجل المخزون",
+        "accelerator": false
+      },
+      {
+        "id": "Procurement-2",
+        "name": "Purchase Requests",
+        "output": "طلبات الشراء",
+        "accelerator": false
+      },
+      {
+        "id": "Procurement-3",
+        "name": "Barcode Lookup",
+        "output": "مطابقة القطع",
+        "accelerator": false
+      }
+    ]
+  }
+]
